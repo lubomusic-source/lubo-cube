@@ -181,6 +181,9 @@ button:disabled{opacity:.4;cursor:default}
 .credit{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}.credit a{color:var(--blue);font-weight:800}
 #oBtn3{background:transparent;box-shadow:none;color:var(--blue);text-decoration:underline;min-height:40px}
 #oBtn3[hidden]{display:none}
+#oShot{display:block;max-height:min(200px,26vh);max-width:100%;margin:0 auto 6px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#oBtn4{background:var(--yel);color:#16161a;box-shadow:0 4px 0 #c9a800}
+#oShot[hidden],#oBtn4[hidden]{display:none}
 </style>
 <div class="over don" id="don"><div class="card">
   <h2 id="donH">Mời ly cà phê</h2>
@@ -201,7 +204,7 @@ button:disabled{opacity:.4;cursor:default}
   <p class="credit"><span id="donBy">Làm bởi <b>LuBo</b> · Xem thêm app của mình:</span> <a href="https://sleeplabengine.com" target="_blank" rel="noopener">Sleeplabengine.com</a></p>
   <button id="donClose">Đóng</button>
 </div></div>
-<div class="over" id="over"><div class="card"><h2 id="oTitle"></h2><p id="oText"></p><textarea class="share" id="oShare" readonly hidden></textarea><button id="oBtn" class="main"></button><button id="oBtn2"></button><button id="oBtn3" hidden data-i="likeIt"></button></div></div>
+<div class="over" id="over"><div class="card"><h2 id="oTitle"></h2><p id="oText"></p><img id="oShot" alt="" hidden><textarea class="share" id="oShare" readonly hidden></textarea><button id="oBtn" class="main"></button><button id="oBtn4" hidden></button><button id="oBtn2"></button><button id="oBtn3" hidden data-i="likeIt"></button></div></div>
 <div class="over pick" id="pick"><div class="card">
   <h2 data-i="pickLevel"></h2>
   <p class="legend" data-i="legend"></p>
@@ -233,7 +236,7 @@ vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối 
  cGo:'Chơi thôi',cOk:'Đã hiểu',
  cTools:'<b>Ba công cụ</b> ở dưới giúp bạn khi bí: <b>Gợi ý</b> chỉ ra một mũi tên đi được, <b>Tẩy</b> xoá một mũi tên bất kỳ, <b>Đũa phép</b> tự gỡ vài mũi tên. Mỗi màn có 1 lượt cho mỗi công cụ.',
  cYellow:'<b>Mới: viền vàng!</b> Mũi tên chạy tới viền vàng <b>không thoát ra</b> mà đi tiếp sang mặt bên cạnh. Trước khi chạm, nhớ xem cả đường đi ở mặt bên kia có bị chặn không.',
- chRandom:'Thử thách ngẫu nhiên',chLocked:'Qua màn 120 để mở khoá. Có mã thách đấu từ bạn bè? Gõ mã vào ô bên dưới.',chOpen:'Mỗi lần bấm ra một khối khó nhất, không cái nào giống cái nào. Gửi mã cho bạn bè để thách đấu!',chBadge:'Thách đấu',chWon:'Giải xong thử thách!',chStats:(t,m)=>'Thời gian '+t+' · '+m+' lần chạm sai',chShare:'Thách bạn bè',chCopied:'Đã chép, dán gửi bạn bè nhé!',chNew:'Thử thách mới',chLose:'Hết mạng ở thử thách này. Thử lại cùng mã hoặc lấy khối mới.',chLoseNew:' Mới chơi? Luyện vài màn đầu cho quen tay rồi quay lại nhé.',chWarnT:'Vòng thách đấu rất khó!',chWarn:'Khối này thuộc loại khó nhất game: rất nhiều mũi tên và có viền vàng. Nếu bạn mới chơi, hãy luyện từ màn đầu cho quen tay rồi quay lại nhé.',chGo:'Chơi thử thách luôn',chPractice:n=>'Luyện từ Màn '+n,chMsg:(c,t,m,u)=>'Mình vừa giải khối thử thách LuBo Cube mã '+c+' trong '+t+' ('+m+' lần sai). Bạn làm nhanh hơn được không? '+u,unlocked:' · Đã mở khoá chế độ Thử thách!',badCode:'Mã không hợp lệ',
+ chRandom:'Thử thách ngẫu nhiên',chLocked:'Qua màn 120 để mở khoá. Có mã thách đấu từ bạn bè? Gõ mã vào ô bên dưới.',chOpen:'Mỗi lần bấm ra một khối khó nhất, không cái nào giống cái nào. Gửi mã cho bạn bè để thách đấu!',chBadge:'Thách đấu',chWon:'Giải xong thử thách!',chStats:(t,m)=>'Thời gian '+t+' · '+m+' lần chạm sai',chShare:'Thách bạn bè',chCopied:'Đã chép, dán gửi bạn bè nhé!',chNew:'Thử thách mới',chLose:'Hết mạng ở thử thách này. Thử lại cùng mã hoặc lấy khối mới.',chLoseNew:' Mới chơi? Luyện vài màn đầu cho quen tay rồi quay lại nhé.',chWarnT:'Vòng thách đấu rất khó!',chWarn:'Khối này thuộc loại khó nhất game: rất nhiều mũi tên và có viền vàng. Nếu bạn mới chơi, hãy luyện từ màn đầu cho quen tay rồi quay lại nhé.',chGo:'Chơi thử thách luôn',chPractice:n=>'Luyện từ Màn '+n,lvShare:'Thách bạn bè màn này',lvMsg:(n,s,t,u)=>'Mình vừa qua Màn '+n+' LuBo Cube với '+s+'/3 sao trong '+t+'. Bạn qua được không? '+u,shotLv:n=>'Màn '+n,shotSolved:'ĐÃ GIẢI XONG',shotTime:'Thời gian',shotWrong:'Chạm sai',shotCta:'Bạn làm được không?',shotScan:'Quét mã để chơi đúng khối này',shotWait:'Đang tạo ảnh, bấm lại sau giây lát',shotSaved:'Đã lưu ảnh và chép lời thách. Gửi bạn bè nhé!',chMsg:(c,t,m,u)=>'Mình vừa giải khối thử thách LuBo Cube mã '+c+' trong '+t+' ('+m+' lần sai). Bạn làm nhanh hơn được không? '+u,unlocked:' · Đã mở khoá chế độ Thử thách!',badCode:'Mã không hợp lệ',
  thisFace:'mặt này',nextFace:'mặt bên cạnh',credit:'Làm bởi <b>LuBo</b><br>Xem thêm app của mình: '},
 en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to rotate, pinch to zoom, tap an arrow to slide it out.',zoomIn:'Zoom in',zoomOut:'Zoom out',resetView:'Reset view',
  hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
@@ -248,7 +251,7 @@ en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to ro
  cGo:"Let's play",cOk:'Got it',
  cTools:'<b>Three tools</b> help when you are stuck: <b>Hint</b> shows a movable arrow, <b>Eraser</b> removes any arrow, <b>Magic wand</b> clears a few arrows for you. You get one of each per level.',
  cYellow:'<b>New: yellow edges!</b> An arrow that reaches a yellow edge <b>does not leave</b>; it keeps going onto the next face. Before tapping, check that its path on the other face is clear too.',
- chRandom:'Random challenge',chLocked:'Clear level 120 to unlock. Got a challenge code from a friend? Type it in the box below.',chOpen:'Every tap gives a new cube at the hardest setting, never the same twice. Send the code to challenge friends!',chBadge:'Challenge',chWon:'Challenge solved!',chStats:(t,m)=>'Time '+t+' · '+m+' wrong taps',chShare:'Challenge a friend',chCopied:'Copied! Paste it to your friends.',chNew:'New challenge',chLose:'Out of lives on this challenge. Retry the same code or get a new cube.',chLoseNew:' New to the game? Practice a few levels first, then come back.',chWarnT:'This challenge is very hard!',chWarn:'This is one of the hardest cubes in the game: lots of arrows and yellow borders. If you are new, practice from the first levels, then come back.',chGo:'Take the challenge',chPractice:n=>'Practice from level '+n,chMsg:(c,t,m,u)=>'I just solved LuBo Cube challenge '+c+' in '+t+' ('+m+' wrong taps). Can you beat it? '+u,unlocked:' · Challenge mode unlocked!',badCode:'Invalid code',
+ chRandom:'Random challenge',chLocked:'Clear level 120 to unlock. Got a challenge code from a friend? Type it in the box below.',chOpen:'Every tap gives a new cube at the hardest setting, never the same twice. Send the code to challenge friends!',chBadge:'Challenge',chWon:'Challenge solved!',chStats:(t,m)=>'Time '+t+' · '+m+' wrong taps',chShare:'Challenge a friend',chCopied:'Copied! Paste it to your friends.',chNew:'New challenge',chLose:'Out of lives on this challenge. Retry the same code or get a new cube.',chLoseNew:' New to the game? Practice a few levels first, then come back.',chWarnT:'This challenge is very hard!',chWarn:'This is one of the hardest cubes in the game: lots of arrows and yellow borders. If you are new, practice from the first levels, then come back.',chGo:'Take the challenge',chPractice:n=>'Practice from level '+n,lvShare:'Challenge a friend on this level',lvMsg:(n,s,t,u)=>'I just cleared LuBo Cube level '+n+' with '+s+'/3 stars in '+t+'. Can you beat it? '+u,shotLv:n=>'Level '+n,shotSolved:'SOLVED',shotTime:'Time',shotWrong:'Wrong taps',shotCta:'Can you beat it?',shotScan:'Scan to play this exact cube',shotWait:'Making the image, tap again in a moment',shotSaved:'Image saved and message copied. Send it to your friends!',chMsg:(c,t,m,u)=>'I just solved LuBo Cube challenge '+c+' in '+t+' ('+m+' wrong taps). Can you beat it? '+u,unlocked:' · Challenge mode unlocked!',badCode:'Invalid code',
  thisFace:'this face',nextFace:'next face',credit:'Made by <b>LuBo</b><br>More apps: '}};
 let LANG='vi';try{LANG=JSON.parse(localStorage.getItem('kmt2-opt')||'{}').lang||(/^vi/i.test(navigator.language||'')?'vi':'en')}catch(e){LANG=/^vi/i.test(navigator.language||'')?'vi':'en'}
 const L=k=>(I18N[LANG]||I18N.vi)[k];
@@ -436,9 +439,12 @@ function bump(a,b){
   const m=mover(a,'bad'),ms=Math.max(260,Math.min(700,dist/22*1000+180));
   animate(ms,k=>{const e=k<.5?1-(1-k*2)**2:1-((k-.5)*2)**2;m.draw(dist*e,1)},()=>{m.done();a.anim=false;groups(a.id).forEach(g=>g.style.visibility='')})}
 function afterMove(){hud();if(arrows.every(x=>!x.alive)){busy=true;tEnd=performance.now();setTimeout(()=>{sfx('win');buzz('win')},500);
-  if(mode==='ch'){const tt=fmtT(elapsed());setTimeout(()=>{show(L('chWon'),L('chStats')(tt,mistakes),L('chShare'),()=>shareCh(tt),L('chNew'),()=>startCh(newCode()),true)},900);return}
+  if(mode==='ch'){const tt=fmtT(elapsed()),u=SHARE_URL+'#c-'+chCode;setTimeout(()=>{show(L('chWon'),L('chStats')(tt,mistakes),L('chShare'),sendShot,L('chNew'),()=>startCh(newCode()),true);
+    makeShot({ch:1,slug:chCode,title:'#'+chCode,badge:L('chBadge'),time:tt,wrong:mistakes,url:u,msg:L('chMsg')(chCode,tt,mistakes,u)})},900);return}
   done.add(level);save();
-  setTimeout(()=>show(L('won')(level),'★'.repeat(hearts)+'☆'.repeat(3-hearts)+' · '+TIERS[tierOf(level)]+(level===120?L('unlocked'):''),L('next')(level+1),()=>{level++;start()},L('replay'),start,level%5===0),900)}}
+  setTimeout(()=>{show(L('won')(level),'★'.repeat(hearts)+'☆'.repeat(3-hearts)+' · '+TIERS[tierOf(level)]+(level===120?L('unlocked'):''),L('next')(level+1),()=>{level++;start()},L('replay'),start,level%5===0);
+    const tt=fmtT(elapsed()),u=SHARE_URL+'#m-'+level,b=$('oBtn4');b.hidden=false;b.textContent=L('lvShare');b.onclick=sendShot;
+    makeShot({slug:'m'+level,title:L('shotLv')(level),badge:TIERS[tierOf(level)],stars:hearts,time:tt,wrong:mistakes,url:u,msg:L('lvMsg')(level,hearts,tt,u)})},900)}}
 function tap(id,f){
   const a=arrows[id];if(!a||!a.alive||busy||!faceVisible(f))return;
   if(a.anim)return;
@@ -451,7 +457,7 @@ function tap(id,f){
       if(nb){const b=$('oBtn3');b.hidden=false;b.textContent=L('chPractice')(nextLv());b.onclick=()=>go(nextLv())}},450)}
     return}
   lastBad=-1;removeArrow(a);buzz('ok');sfx('ok');afterMove();coachEvent('removed',id)}
-function show(t,p,b,fn,b2,fn2,b3){$('oBtn3').hidden=!b3;$('oBtn3').textContent=L('likeIt');$('oBtn3').onclick=openDon;$('oTitle').textContent=t;$('oText').textContent=p;$('oBtn').textContent=b;$('oBtn').onclick=fn;$('oBtn2').textContent=b2;$('oBtn2').onclick=fn2;$('over').classList.add('on')}
+function show(t,p,b,fn,b2,fn2,b3){$('oBtn3').hidden=!b3;$('oShot').hidden=true;$('oBtn4').hidden=true;$('oShare').hidden=true;shot=null;$('oBtn3').textContent=L('likeIt');$('oBtn3').onclick=openDon;$('oTitle').textContent=t;$('oText').textContent=p;$('oBtn').textContent=b;$('oBtn').onclick=fn;$('oBtn2').textContent=b2;$('oBtn2').onclick=fn2;$('over').classList.add('on')}
 function lookAt(f){cube.classList.add('auto');const v=VIEWS[f];rot=new DOMMatrix().rotate(-16,22,0).multiply(new DOMMatrix().rotate(v[0],v[1],0));applyShade();setTimeout(()=>cube.classList.remove('auto'),650)}
 $('hintBtn').onclick=()=>{if(busy||boost.hint<=0)return;
   const free=arrows.filter(a=>a.alive&&blocker(a)<0);if(!free.length)return;
@@ -625,13 +631,52 @@ function startCh(code){mode='ch';chCode=code;try{location.hash='c-'+code}catch(e
 /* Người mới (chưa qua màn 20) mở thử thách: báo trước là rất khó, mời luyện từ màn đầu. */
 function isNew(){return ![...done].some(n=>n>=20)}
 function nextLv(){let n=1;while(done.has(n))n++;return n}
+/* ===== ẢNH KẾT QUẢ: vẽ thẻ PNG (màn, thời gian, số lần sai, mã QR tới đúng khối) để gửi bạn bè. */
+var shot=null;
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function fitFont(c,txt,max,size,fam){do{c.font=fam.replace('#',size)}while(c.measureText(txt).width>max&&(size-=2)>12);return size}
+function star(c,cx,cy,R,fill){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;c.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}c.closePath();c.fillStyle=fill;c.fill()}
+function drawShot(o){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,H);if(o.ch){g.addColorStop(0,'#16161a');g.addColorStop(1,'#2c2340')}else{g.addColorStop(0,'#e5384f');g.addColorStop(1,'#a81d33')}
+  c.fillStyle=g;c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='alphabetic';
+  c.fillStyle='#fff';c.font='800 84px "Baloo 2",system-ui,sans-serif';c.fillText('LuBo Cube',W/2,140);
+  c.fillStyle='rgba(255,255,255,.75)';c.font='800 30px Nunito,system-ui,sans-serif';c.fillText('3D ARROW PUZZLE',W/2,188);
+  c.fillStyle='#fff';rr(c,70,230,940,740,48);c.fill();
+  c.font='800 34px Nunito,system-ui,sans-serif';const bw=c.measureText(o.badge).width+56;
+  c.fillStyle=o.ch?'#16161a':'#e5384f';rr(c,(W-bw)/2,268,bw,60,30);c.fill();c.fillStyle=o.ch?'#ffe04a':'#fff';c.fillText(o.badge,W/2,311);
+  c.fillStyle='#16161a';fitFont(c,o.title,860,150,'800 #px "Baloo 2",system-ui,sans-serif');c.fillText(o.title,W/2,480);
+  c.fillStyle='#14a36f';c.font='800 40px Nunito,system-ui,sans-serif';c.fillText('✓ '+L('shotSolved'),W/2,548);
+  let y=600;if(o.stars!=null){for(let i=0;i<3;i++)star(c,W/2+(i-1)*150,668,62,i<o.stars?'#f2b600':'#dfe5ee');y=760}
+  const box=(x,lab,val)=>{c.fillStyle='#eef3fa';rr(c,x,y,400,o.stars!=null?180:300,28);c.fill();const m=y+(o.stars!=null?0:60);
+    c.fillStyle='#4d6480';c.font='800 32px Nunito,system-ui,sans-serif';c.fillText(lab,x+200,m+60);
+    c.fillStyle='#16161a';c.font='800 92px "Baloo 2",system-ui,sans-serif';c.fillText(val,x+200,m+150)};
+  box(120,L('shotTime'),o.time);box(560,L('shotWrong'),String(o.wrong));
+  c.fillStyle='#fff';rr(c,80,1020,260,260,24);c.fill();
+  if(window.qrcode){try{const q=qrcode(0,'M');q.addData(o.url);q.make();const n=q.getModuleCount(),s=Math.floor(232/n),ox=80+(260-s*n)/2,oy=1020+(260-s*n)/2;
+    c.fillStyle='#16161a';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(ox+k*s,oy+r*s,s,s)}catch(e){}}
+  c.textAlign='left';const tx=380,tw=W-tx-70;
+  c.fillStyle='#fff';fitFont(c,L('shotCta'),tw,58,'800 #px "Baloo 2",system-ui,sans-serif');c.fillText(L('shotCta'),tx,1092);
+  c.fillStyle='rgba(255,255,255,.85)';fitFont(c,L('shotScan'),tw,32,'800 #px Nunito,system-ui,sans-serif');c.fillText(L('shotScan'),tx,1148);
+  const su=o.url.replace(/^https?:\/\//,'');c.fillStyle='#ffe04a';fitFont(c,su,tw,30,'800 #px Nunito,system-ui,sans-serif');c.fillText(su,tx,1204);
+  c.fillStyle='rgba(255,255,255,.6)';c.font='800 26px Nunito,system-ui,sans-serif';c.fillText(new Date().toLocaleDateString(LANG==='vi'?'vi-VN':'en-US'),tx,1258);
+  return cv}
+function makeShot(o){const s=shot={o,file:null,url:null};
+  const fonts=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 80px "Baloo 2"'),document.fonts.load('800 30px Nunito')]).catch(()=>{}):Promise.resolve();
+  fonts.then(()=>drawShot(o).toBlob(b=>{if(!b||shot!==s)return;s.file=new File([b],'lubo-cube-'+o.slug+'.png',{type:'image/png'});
+    if(makeShot.u)URL.revokeObjectURL(makeShot.u);s.url=makeShot.u=URL.createObjectURL(b);const im=$('oShot');im.src=s.url;im.hidden=false},'image/png'))}
+async function sendShot(){const s=shot;if(!s)return;if(!s.file){toast(L('shotWait'));return}
+  try{if(navigator.canShare&&navigator.canShare({files:[s.file]})){await navigator.share({files:[s.file],text:s.o.msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=s.url;a.download=s.file.name;document.body.appendChild(a);a.click();a.remove();
+  const ta=$('oShare');ta.value=s.o.msg;ta.hidden=false;try{await navigator.clipboard.writeText(s.o.msg)}catch(e){ta.focus();ta.select()}toast(L('shotSaved'))}
 function chWarn(){if(!isNew())return;show(L('chWarnT'),L('chWarn'),L('chGo'),()=>{$('over').classList.remove('on');tStart=performance.now()},L('chPractice')(nextLv()),()=>go(nextLv()))}
 async function shareCh(tt){const msg=L('chMsg')(chCode,tt,mistakes,SHARE_URL+'#c-'+chCode);const ta=$('oShare');ta.value=msg;ta.hidden=false;
   try{await navigator.clipboard.writeText(msg);$('oBtn').textContent=L('chCopied')}catch(e){ta.focus();ta.select()}}
 $('chBtn').onclick=()=>{$('pick').classList.remove('on');startCh(newCode())};
 setInterval(()=>{if(mode==='ch'&&!tEnd&&arrows)hud()},1000);
-function fromHash(){const m=/^#c-([A-Z0-9]{4,8})$/i.exec(location.hash||'');if(m){startCh(m[1].toUpperCase());return true}return false}
-window.addEventListener('hashchange',()=>{const m=/^#c-([A-Z0-9]{4,8})$/i.exec(location.hash||'');if(m&&m[1].toUpperCase()!==chCode)startCh(m[1].toUpperCase())});
+function fromHash(){const h=location.hash||'';let m=/^#c-([A-Z0-9]{4,8})$/i.exec(h);if(m){startCh(m[1].toUpperCase());return true}
+  m=/^#m-(\d{1,4})$/.exec(h);if(m){go(m[1]);return true}return false}
+window.addEventListener('hashchange',()=>{const h=location.hash||'',m=/^#c-([A-Z0-9]{4,8})$/i.exec(h);if(m&&m[1].toUpperCase()!==chCode)startCh(m[1].toUpperCase());else if(/^#m-\d{1,4}$/.test(h))go(h.slice(3))});
 window.__kmt.ch=c=>startCh(c);
 const ro=new ResizeObserver(()=>{clearTimeout(resize.k);resize.k=setTimeout(resize,80)});ro.observe(stage);
 if(!fromHash())start();
