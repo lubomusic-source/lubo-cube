@@ -64,7 +64,7 @@ button:disabled{opacity:.4;cursor:default}
 .ar polygon{fill:currentColor}
 .ar.mv{pointer-events:none}
 .ar.mv.bad{color:var(--red)}
-.ar.bad,.ar.blk{color:var(--red)}
+.ar.bad,.ar.blk,.ar.wrong{color:var(--red)}
 .ar.hint{color:var(--blue);animation:pulse .55s 4}
 .ar.sel{color:var(--blue)}
 @keyframes pulse{50%{opacity:.3}}
@@ -149,6 +149,7 @@ button:disabled{opacity:.4;cursor:default}
   <p class="gname">LuBo Cube</p>
   <h2 data-i="settings"></h2>
   <div class="row"><span data-i="language"></span><div class="seg"><button id="langVi">Tiếng Việt</button><button id="langEn">English</button></div></div>
+  <label class="row"><span data-i="safeTap"></span><input type="checkbox" class="sw" id="optSafe"></label>
   <label class="row"><span data-i="music"></span><input type="checkbox" class="sw" id="optBgm"></label>
   <label class="row"><span data-i="sound"></span><input type="checkbox" class="sw" id="optSe"></label>
   <label class="row"><span data-i="vibe"></span><input type="checkbox" class="sw" id="optVibe"></label>
@@ -224,7 +225,7 @@ const FACES=['rotate(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)'
 const VIEWS=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
 const I18N={
 vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối lập phương. Kéo để xoay, chụm hai ngón để phóng to, chạm mũi tên để gỡ.',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',resetView:'Đặt lại góc nhìn',
- hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
+ hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',safeTap:'Chạm 2 lần mới đi (chống bấm nhầm)',tSel:'Mũi tên đã chọn (xanh). Chạm lần nữa để nó đi, hoặc chọn mũi tên khác.',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
  likeIt:'Thích game? Mời tác giả ly cà phê',legend:'Mở hết mọi màn, màn sau luôn khó hơn màn trước. Viền đỏ: Khó (từ màn 20), nền đen: Siêu khó (từ màn 60). Màn đã qua có ★.',levelPh:'Số màn hoặc mã thách đấu',play:'Chơi',
  tiers:['Thường','Khó','Siêu khó'],level:n=>'Màn '+n,won:n=>'Xong màn '+n+'!',next:n=>'Màn '+n,replay:'Chơi lại màn này',
  noLives:'Hết mạng',noLivesTxt:n=>'Bố cục màn '+n+' giữ nguyên. Thử thứ tự khác nhé.',retry:'Chơi lại',revive:'Hồi 1 mạng, chơi tiếp',
@@ -239,7 +240,7 @@ vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối 
  chRandom:'Thử thách ngẫu nhiên',chLocked:'Qua màn 120 để mở khoá. Có mã thách đấu từ bạn bè? Gõ mã vào ô bên dưới.',chOpen:'Mỗi lần bấm ra một khối khó nhất, không cái nào giống cái nào. Gửi mã cho bạn bè để thách đấu!',chBadge:'Thách đấu',chWon:'Giải xong thử thách!',chStats:(t,m)=>'Thời gian '+t+' · '+m+' lần chạm sai',chShare:'Thách bạn bè',chCopied:'Đã chép, dán gửi bạn bè nhé!',chNew:'Thử thách mới',chLose:'Hết mạng ở thử thách này. Thử lại cùng mã hoặc lấy khối mới.',chLoseNew:' Mới chơi? Luyện vài màn đầu cho quen tay rồi quay lại nhé.',chWarnT:'Vòng thách đấu rất khó!',chWarn:'Khối này thuộc loại khó nhất game: rất nhiều mũi tên và có viền vàng. Nếu bạn mới chơi, hãy luyện từ màn đầu cho quen tay rồi quay lại nhé.',chGo:'Chơi thử thách luôn',chPractice:n=>'Luyện từ Màn '+n,lvShare:'Thách bạn bè màn này',lvMsg:(n,s,t,u)=>'Mình vừa qua Màn '+n+' LuBo Cube với '+s+'/3 sao trong '+t+'. Bạn qua được không? '+u,shotLv:n=>'Màn '+n,shotSolved:'ĐÃ GIẢI XONG',shotTime:'Thời gian',shotStars:'Đánh giá',shotHold:'Đã chép lời thách. Nếu ảnh chưa tải về, nhấn giữ ảnh để lưu.',shotWrong:'Chạm sai',shotCta:'Bạn làm được không?',shotScan:'Quét mã để chơi đúng khối này',shotWait:'Đang tạo ảnh, bấm lại sau giây lát',shotSaved:'Đã lưu ảnh và chép lời thách. Gửi bạn bè nhé!',chMsg:(c,t,m,u)=>'Mình vừa giải khối thử thách LuBo Cube mã '+c+' trong '+t+' ('+m+' lần sai). Bạn làm nhanh hơn được không? '+u,unlocked:' · Đã mở khoá chế độ Thử thách!',badCode:'Mã không hợp lệ',
  thisFace:'mặt này',nextFace:'mặt bên cạnh',credit:'Làm bởi <b>LuBo</b><br>Xem thêm app của mình: '},
 en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to rotate, pinch to zoom, tap an arrow to slide it out.',zoomIn:'Zoom in',zoomOut:'Zoom out',resetView:'Reset view',
- hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
+ hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',safeTap:'Tap twice to move (prevents mis-taps)',tSel:'Arrow selected (blue). Tap it again to move it, or pick another arrow.',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
  likeIt:'Enjoying the game? Buy me a coffee',legend:'All levels are unlocked and each one is harder than the last. Red border: Hard (from level 20), black: Super Hard (from level 60). Cleared levels have a ★.',levelPh:'Level number or challenge code',play:'Play',
  tiers:['Normal','Hard','Super Hard'],level:n=>'Level '+n,won:n=>'Level '+n+' cleared!',next:n=>'Level '+n,replay:'Replay this level',
  noLives:'Out of lives',noLivesTxt:n=>'Level '+n+' keeps the same layout. Try a different order!',retry:'Try again',revive:'Get 1 life and continue',
@@ -393,7 +394,8 @@ function build(){
   const H=S/2+'px';
   buildStatic();
   cube.innerHTML=FACES.map((t,f)=>`<div class="face" data-face="${f}" style="transform:${t} translateZ(${H})"><div class="shade"></div><svg viewBox="0 0 ${N} ${N}">${faceSvg(f)}</svg></div>`).join('');
-  applyShade();hud();if(guideId>=0)groups(guideId).forEach(g=>g.classList.add('guide'));if(coachStep==='yellow')cube.querySelectorAll('.ye').forEach(l=>l.classList.add('glow'))}
+  applyShade();hud();if(guideId>=0)groups(guideId).forEach(g=>g.classList.add('guide'));
+  for(const w of wrongBy.keys())groups(w).forEach(g=>g.classList.add('wrong'));if(sel>=0)groups(sel).forEach(g=>g.classList.add('sel'));if(coachStep==='yellow')cube.querySelectorAll('.ye').forEach(l=>l.classList.add('glow'))}
 /* Khi kéo chỉ đổi transform của khối (GPU lo), không vẽ lại mặt khối nào: iPhone mới mượt ở màn lớn. */
 let rafR=0;
 function applyRot(){if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;cube.style.transform=(live!==1?`scale(${live}) `:'')+rot.toString()})}
@@ -411,7 +413,7 @@ function hud(){
   for(const k of ['hint','erase','wand']){$(k+'N').textContent=boost[k];$(k+'Btn').disabled=boost[k]<=0&&!(k==='erase'&&armed)}
   $('eraseBtn').classList.toggle('armed',armed)}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2200)}
-function start(){mistakes=0;tStart=performance.now();tEnd=0;$('oShare').hidden=true;if(mode!=='ch')clearHash();pts.clear();down=null;pinch=null;live=1;coachOff();hearts=3;boost={hint:1,erase:1,wand:1};armed=false;lastBad=-1;busy=false;generate();resize();snapCube();$('over').classList.remove('on');save();
+function start(){mistakes=0;tStart=performance.now();tEnd=0;$('oShare').hidden=true;if(mode!=='ch')clearHash();pts.clear();down=null;pinch=null;live=1;coachOff();hearts=3;boost={hint:1,erase:1,wand:1};armed=false;lastBad=-1;wrongBy=new Map();sel=-1;busy=false;generate();resize();snapCube();$('over').classList.remove('on');save();
   const P=params(level);if(mode==='ch'){coachIntro();return}if(!coachIntro()&&(level===20||level===60))toast(P.t===2?L('tSuper'):L('tHard'));}
 const groups=id=>cube.querySelectorAll(`[data-id="${id}"]`);
 function flash(id,cls,ms){groups(id).forEach(g=>{g.classList.remove(cls);void g.getBBox();g.classList.add(cls)});setTimeout(()=>groups(id).forEach(g=>g.classList.remove(cls)),ms)}
@@ -428,6 +430,7 @@ function mover(a,cls){const svgs=[...cube.querySelectorAll('.face>svg')],els={};
     done(){for(const f in els)els[f].g.remove()}}}
 function animate(ms,fn,end){const t0=performance.now();const tick=now=>{const k=Math.min(1,(now-t0)/ms);fn(k);if(k<1)requestAnimationFrame(tick);else end&&end()};requestAnimationFrame(tick)}
 function removeArrow(a){
+  if(sel===a.id)setSel(-1);clearWrong(a.id);for(const[w,b]of[...wrongBy])if(b===a.id)clearWrong(w);
   a.alive=false;for(const j of a.cells)occ[j]=-1;
   groups(a.id).forEach(g=>g.remove());
   const P=pathOf(a),D=P.total-P.body,ms=Math.max(320,Math.min(1300,D/24*1000+160)),m=mover(a);
@@ -445,14 +448,22 @@ function afterMove(){hud();if(arrows.every(x=>!x.alive)){busy=true;tEnd=performa
   setTimeout(()=>{show(L('won')(level),'★'.repeat(hearts)+'☆'.repeat(3-hearts)+' · '+TIERS[tierOf(level)]+(level===120?L('unlocked'):''),L('next')(level+1),()=>{level++;start()},L('replay'),start,level%5===0);
     const tt=fmtT(elapsed()),u=SHARE_URL+'#m-'+level,b=$('oBtn4');b.hidden=false;b.textContent=L('lvShare');b.onclick=sendShot;
     makeShot({slug:'m'+level,title:L('shotLv')(level),badge:TIERS[tierOf(level)],stars:hearts,time:tt,wrong:mistakes,url:u,msg:L('lvMsg')(level,hearts,tt,u)})},900)}}
+/* Mũi tên đã chạm sai giữ màu đỏ cho tới khi mũi tên chặn nó được gỡ (chỉ lúc đó nó mới có thể đi được).
+   Chế độ chống bấm nhầm: chạm lần 1 chọn (xanh), chạm lần 2 cùng mũi tên mới cho đi. */
+let wrongBy=new Map(),sel=-1;
+function setSel(id){if(sel>=0)groups(sel).forEach(g=>g.classList.remove('sel'));sel=id;if(id>=0)groups(id).forEach(g=>g.classList.add('sel'))}
+function clearWrong(id){if(wrongBy.delete(id))groups(id).forEach(g=>g.classList.remove('wrong'))}
 function tap(id,f){
   const a=arrows[id];if(!a||!a.alive||busy||!faceVisible(f))return;
   if(a.anim)return;
-  if(armed){armed=false;boost.erase--;removeArrow(a);buzz('ok');sfx('erase');afterMove();return}
+  if(armed){armed=false;setSel(-1);boost.erase--;removeArrow(a);buzz('ok');sfx('erase');afterMove();return}
+  if(opt.safe&&coachStep!=='tap'&&sel!==id){setSel(id);sfx('sel');if((opt.selTip|0)<3){opt.selTip=(opt.selTip|0)+1;saveOpt();toast(L('tSel'))}return}
+  setSel(-1);
   const b=blocker(a);
   if(b>=0){bump(a,b);flash(b,'blk',700);buzz('bad');sfx('bad');
     if(coachStep==='tap'){coachSay(L('cBlocked'));return}
-    if(lastBad===id)return;lastBad=id;hearts--;mistakes++;hud();
+    if(wrongBy.has(id))return;wrongBy.set(id,b);groups(id).forEach(g=>g.classList.add('wrong'));
+    lastBad=id;hearts--;mistakes++;hud();
     if(hearts<=0){busy=true;setTimeout(()=>{const nb=mode==='ch'&&isNew();show(L('noLives'),mode==='ch'?L('chLose')+(nb?L('chLoseNew'):''):L('noLivesTxt')(level),L('retry'),start,L('revive'),()=>{hearts=1;busy=false;lastBad=-1;$('over').classList.remove('on');hud()});
       if(nb){const b=$('oBtn3');b.hidden=false;b.textContent=L('chPractice')(nextLv());b.onclick=()=>go(nextLv())}},450)}
     return}
@@ -491,12 +502,12 @@ window.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.se
   if(down.moved>7){const k=.42/Math.sqrt(zoom*live);rot=new DOMMatrix().rotate(-dy*k,dx*k,0).multiply(rot);applyRot()}});
 function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
   if(pinch&&pts.size<2){pinch=null;setZoom(zoom*live);down=null;return}
-  if(down&&down.moved<=7&&pts.size===0){const g=down.t.closest&&down.t.closest('[data-id]');if(g)tap(+g.dataset.id,+g.dataset.f)}
+  if(down&&down.moved<=7&&pts.size===0){const g=down.t.closest&&down.t.closest('[data-id]');if(g)tap(+g.dataset.id,+g.dataset.f);else if(sel>=0)setSel(-1)}
   if(pts.size===0){if(down&&down.moved>7){applyShade();coachEvent('drag')}down=null}}
 window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();live*=e.deltaY<0?1.08:1/1.08;live=Math.max(.6/zoom,Math.min(3/zoom,live));applyRot();clearTimeout(up.w);up.w=setTimeout(()=>setZoom(zoom*live),250)},{passive:false});
 /* Cài đặt, âm thanh (Web Audio) và rung */
-let opt={bgm:false,se:true,vibe:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('kmt2-opt')||'{}'))}catch(e){}
+let opt={bgm:false,se:true,vibe:true,safe:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('kmt2-opt')||'{}'))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('kmt2-opt',JSON.stringify(opt))}catch(e){}};
 let ac=null,bgmT=null;
 function ctx(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
@@ -507,6 +518,7 @@ function tone(f0,f1,dur,type,vol,when){const c=ctx();if(!c)return;const t=c.curr
 function sfx(k){if(!opt.se)return;
   if(k==='ok'){tone(520+Math.random()*80,1150,.12,'sine',.11);tone(1400,1900,.05,'triangle',.03,.02)}
   else if(k==='bad'){tone(180,90,.18,'square',.06);tone(120,70,.22,'sine',.12)}
+  else if(k==='sel'){tone(760,820,.06,'sine',.05)}
   else if(k==='erase'){tone(900,300,.16,'triangle',.07)}
   else if(k==='wand'){[880,1175,1480,1760].forEach((f,i)=>tone(f,f*1.01,.18,'sine',.06,i*.07))}
   else if(k==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.28,'triangle',.08,i*.09))}}
@@ -517,7 +529,8 @@ const hapL=$('hapL');
 function buzz(k){if(!opt.vibe)return;
   if(navigator.vibrate){try{navigator.vibrate(k==='ok'?14:k==='bad'?[40,50,40]:[25,40,25,40,70])}catch(e){}return}
   const n=k==='ok'?1:k==='bad'?2:3;for(let i=0;i<n;i++)setTimeout(()=>{try{hapL.click()}catch(e){}},i*90)}
-function syncOpt(){$('optBgm').checked=opt.bgm;$('optSe').checked=opt.se;$('optVibe').checked=opt.vibe}
+$('optSafe').onchange=e=>{opt.safe=e.target.checked;saveOpt();setSel(-1)};
+function syncOpt(){$('optSafe').checked=opt.safe;$('optBgm').checked=opt.bgm;$('optSe').checked=opt.se;$('optVibe').checked=opt.vibe}
 $('optBgm').onchange=e=>{opt.bgm=e.target.checked;saveOpt();bgm(opt.bgm)};
 $('optSe').onchange=e=>{opt.se=e.target.checked;saveOpt();if(opt.se)sfx('ok')};
 $('optVibe').onchange=e=>{opt.vibe=e.target.checked;saveOpt();if(opt.vibe)buzz('ok')};
