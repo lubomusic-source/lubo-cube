@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LuBo Cube</title>
 <meta name="description" content="LuBo Cube: game giải đố mũi tên 3D miễn phí, không quảng cáo. Xoay khối, gỡ hết mũi tên, thách đấu bạn bè. A free 3D arrow puzzle with no ads.">
 <meta property="og:title" content="LuBo Cube: 3D Arrow Puzzle">
@@ -21,7 +21,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#d4e6fb,#101a27);--bg2:light-dark(#bcd7f7,#0b131d);--face:light-dark(#ffffff,#e9eef5);--ink:#16161a;--ghost:#8fb2dc;--mute:light-dark(#4d6480,#9fb4cc);--card:light-dark(#ffffff,#1b2838);--txt:light-dark(#16202c,#eef4fb);--red:#e5384f;--yel:#ffe04a;--blue:#2f6df6;--ok:#14a36f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:linear-gradient(var(--bg),var(--bg2));color:var(--txt);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:800 15px Nunito,system-ui,sans-serif;color:var(--txt);background:var(--card);border:0;border-radius:14px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 rgba(20,40,80,.15)}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -85,10 +85,13 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .zoom{position:absolute;right:0;top:8px;display:flex;flex-direction:column;gap:8px}
 .zoom button{padding:0;font-size:20px}
+.zoom #safeBtn{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:6px}
+.zoom #safeBtn b{font:800 15px/1 Nunito,system-ui}
+.zoom #safeBtn.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1d4fc4}
 </style>
 <main class="stage" id="stage" data-ia="stage">
   <div class="cube" id="cube"></div>
-  <div class="zoom"><button id="zoomIn" data-ia="zoomIn">+</button><button id="zoomOut" data-ia="zoomOut">−</button><button id="viewBtn" data-ia="resetView">⟲</button></div>
+  <div class="zoom"><button id="zoomIn" data-ia="zoomIn">+</button><button id="zoomOut" data-ia="zoomOut">−</button><button id="viewBtn" data-ia="resetView">⟲</button><button id="safeBtn"></button></div>
   <div class="toast" id="toast"></div>
   <div class="coach" id="coach" role="status" aria-live="polite"><div id="coachPic"></div><p id="coachTxt"></p><button id="coachBtn" class="main"></button></div>
 </main>
@@ -225,7 +228,7 @@ const FACES=['rotate(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)'
 const VIEWS=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
 const I18N={
 vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối lập phương. Kéo để xoay, chụm hai ngón để phóng to, chạm mũi tên để gỡ.',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',resetView:'Đặt lại góc nhìn',
- hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',safeTap:'Chạm 2 lần mới đi (chống bấm nhầm)',tSel:'Mũi tên đã chọn (xanh). Chạm lần nữa để nó đi, hoặc chọn mũi tên khác.',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
+ hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',safeTap:'Chạm 2 lần mới đi (chống bấm nhầm)',safeA:'Bật/tắt chống bấm nhầm',tSafeOn:'Chống bấm nhầm: BẬT. Chạm 2 lần mũi tên mới đi.',tSafeOff:'Chống bấm nhầm: TẮT. Chạm 1 lần là mũi tên đi.',tSel:'Mũi tên đã chọn (xanh). Chạm lần nữa để nó đi, hoặc chọn mũi tên khác.',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
  likeIt:'Thích game? Mời tác giả ly cà phê',legend:'Mở hết mọi màn, màn sau luôn khó hơn màn trước. Viền đỏ: Khó (từ màn 20), nền đen: Siêu khó (từ màn 60). Màn đã qua có ★.',levelPh:'Số màn hoặc mã thách đấu',play:'Chơi',
  tiers:['Thường','Khó','Siêu khó'],level:n=>'Màn '+n,won:n=>'Xong màn '+n+'!',next:n=>'Màn '+n,replay:'Chơi lại màn này',
  noLives:'Hết mạng',noLivesTxt:n=>'Bố cục màn '+n+' giữ nguyên. Thử thứ tự khác nhé.',retry:'Chơi lại',revive:'Hồi 1 mạng, chơi tiếp',
@@ -240,7 +243,7 @@ vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối 
  chRandom:'Thử thách ngẫu nhiên',chLocked:'Qua màn 120 để mở khoá. Có mã thách đấu từ bạn bè? Gõ mã vào ô bên dưới.',chOpen:'Mỗi lần bấm ra một khối khó nhất, không cái nào giống cái nào. Gửi mã cho bạn bè để thách đấu!',chBadge:'Thách đấu',chWon:'Giải xong thử thách!',chStats:(t,m)=>'Thời gian '+t+' · '+m+' lần chạm sai',chShare:'Thách bạn bè',chCopied:'Đã chép, dán gửi bạn bè nhé!',chNew:'Thử thách mới',chLose:'Hết mạng ở thử thách này. Thử lại cùng mã hoặc lấy khối mới.',chLoseNew:' Mới chơi? Luyện vài màn đầu cho quen tay rồi quay lại nhé.',chWarnT:'Vòng thách đấu rất khó!',chWarn:'Khối này thuộc loại khó nhất game: rất nhiều mũi tên và có viền vàng. Nếu bạn mới chơi, hãy luyện từ màn đầu cho quen tay rồi quay lại nhé.',chGo:'Chơi thử thách luôn',chPractice:n=>'Luyện từ Màn '+n,lvShare:'Thách bạn bè màn này',lvMsg:(n,s,t,u)=>'Mình vừa qua Màn '+n+' LuBo Cube với '+s+'/3 sao trong '+t+'. Bạn qua được không? '+u,shotLv:n=>'Màn '+n,shotSolved:'ĐÃ GIẢI XONG',shotTime:'Thời gian',shotStars:'Đánh giá',shotHold:'Đã chép lời thách. Nếu ảnh chưa tải về, nhấn giữ ảnh để lưu.',shotWrong:'Chạm sai',shotCta:'Bạn làm được không?',shotScan:'Quét mã để chơi đúng khối này',shotWait:'Đang tạo ảnh, bấm lại sau giây lát',shotSaved:'Đã lưu ảnh và chép lời thách. Gửi bạn bè nhé!',chMsg:(c,t,m,u)=>'Mình vừa giải khối thử thách LuBo Cube mã '+c+' trong '+t+' ('+m+' lần sai). Bạn làm nhanh hơn được không? '+u,unlocked:' · Đã mở khoá chế độ Thử thách!',badCode:'Mã không hợp lệ',
  thisFace:'mặt này',nextFace:'mặt bên cạnh',credit:'Làm bởi <b>LuBo</b><br>Xem thêm app của mình: '},
 en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to rotate, pinch to zoom, tap an arrow to slide it out.',zoomIn:'Zoom in',zoomOut:'Zoom out',resetView:'Reset view',
- hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',safeTap:'Tap twice to move (prevents mis-taps)',tSel:'Arrow selected (blue). Tap it again to move it, or pick another arrow.',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
+ hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',safeTap:'Tap twice to move (prevents mis-taps)',safeA:'Turn mis-tap protection on or off',tSafeOn:'Mis-tap protection ON. Tap an arrow twice to move it.',tSafeOff:'Mis-tap protection OFF. One tap moves an arrow.',tSel:'Arrow selected (blue). Tap it again to move it, or pick another arrow.',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
  likeIt:'Enjoying the game? Buy me a coffee',legend:'All levels are unlocked and each one is harder than the last. Red border: Hard (from level 20), black: Super Hard (from level 60). Cleared levels have a ★.',levelPh:'Level number or challenge code',play:'Play',
  tiers:['Normal','Hard','Super Hard'],level:n=>'Level '+n,won:n=>'Level '+n+' cleared!',next:n=>'Level '+n,replay:'Replay this level',
  noLives:'Out of lives',noLivesTxt:n=>'Level '+n+' keeps the same layout. Try a different order!',retry:'Try again',revive:'Get 1 life and continue',
@@ -505,6 +508,10 @@ function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
   if(down&&down.moved<=7&&pts.size===0){const g=down.t.closest&&down.t.closest('[data-id]');if(g)tap(+g.dataset.id,+g.dataset.f);else if(sel>=0)setSel(-1)}
   if(pts.size===0){if(down&&down.moved>7){applyShade();coachEvent('drag')}down=null}}
 window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+/* Không cho trình duyệt điện thoại tự phóng to cả trang (chạm 2 lần nhanh, chụm ngón ngoài khối). Phóng to khối vẫn dùng nút +/− hoặc chụm trên khối. */
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#stage'))e.preventDefault()},{passive:false});
 stage.addEventListener('wheel',e=>{e.preventDefault();live*=e.deltaY<0?1.08:1/1.08;live=Math.max(.6/zoom,Math.min(3/zoom,live));applyRot();clearTimeout(up.w);up.w=setTimeout(()=>setZoom(zoom*live),250)},{passive:false});
 /* Cài đặt, âm thanh (Web Audio) và rung */
 let opt={bgm:false,se:true,vibe:true,safe:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('kmt2-opt')||'{}'))}catch(e){}
@@ -529,7 +536,13 @@ const hapL=$('hapL');
 function buzz(k){if(!opt.vibe)return;
   if(navigator.vibrate){try{navigator.vibrate(k==='ok'?14:k==='bad'?[40,50,40]:[25,40,25,40,70])}catch(e){}return}
   const n=k==='ok'?1:k==='bad'?2:3;for(let i=0;i<n;i++)setTimeout(()=>{try{hapL.click()}catch(e){}},i*90)}
-$('optSafe').onchange=e=>{opt.safe=e.target.checked;saveOpt();setSel(-1)};
+/* Nút nhanh cạnh nút phóng to: bật/tắt chống bấm nhầm ngay khi đang chơi. */
+function syncSafe(){const b=$('safeBtn');b.classList.toggle('on',!!opt.safe);b.setAttribute('aria-pressed',!!opt.safe);b.setAttribute('aria-label',L('safeA'));b.title=L('safeA');
+  b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.6 15a1.5 1.5 0 0 1 2.5-1.7L9 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>'+(opt.safe?2:1)+'</b>'}
+function setSafe(v){opt.safe=v;saveOpt();setSel(-1);syncSafe();$('optSafe').checked=v}
+$('safeBtn').onclick=()=>{setSafe(!opt.safe);toast(L(opt.safe?'tSafeOn':'tSafeOff'))};
+$('optSafe').onchange=e=>setSafe(e.target.checked);
+syncSafe();
 function syncOpt(){$('optSafe').checked=opt.safe;$('optBgm').checked=opt.bgm;$('optSe').checked=opt.se;$('optVibe').checked=opt.vibe}
 $('optBgm').onchange=e=>{opt.bgm=e.target.checked;saveOpt();bgm(opt.bgm)};
 $('optSe').onchange=e=>{opt.se=e.target.checked;saveOpt();if(opt.se)sfx('ok')};
@@ -619,7 +632,7 @@ $('cpMail').onclick=async()=>{try{await navigator.clipboard.writeText(DONATE.pay
 $('donClose').onclick=()=>$('don').classList.remove('on');
 $('setDon').onclick=()=>{$('sets').classList.remove('on');openDon()};
 $('oBtn3').onclick=openDon;
-function applyLang(){TIERS=L('tiers');document.documentElement.lang=LANG;
+function applyLang(){TIERS=L('tiers');syncSafe();document.documentElement.lang=LANG;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(e.dataset.i));
   document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ia)));
   document.querySelectorAll('[data-ip]').forEach(e=>e.setAttribute('placeholder',L(e.dataset.ip)));
