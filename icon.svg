@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- LuBo Cube app icon: white arrow-maze cube on the game's red, full bleed so iOS/Android can round or mask it. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4536a"/>
+      <stop offset="1" stop-color="#b81e36"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <g id="head"><polygon points="0,0 -1.9,-1.25 -1.9,1.25"/></g>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <ellipse cx="256" cy="456" rx="160" ry="26" fill="#5a0716" opacity=".45" filter="url(#soft)"/>
+  <g transform="translate(256 262) scale(1.2) translate(-256 -262)">
+
+  <!-- top face -->
+  <g transform="matrix(13.2,7.6,-13.2,7.6,256,110)">
+    <rect width="10" height="10" fill="#ffffff"/>
+    <path d="M2.2 8.2V2.6H6.6" fill="none" stroke="#16161a" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#head" transform="translate(8.5 2.6)" fill="#16161a"/>
+    <path d="M8.4 8.2V5.4H5.2" fill="none" stroke="#16161a" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#head" transform="translate(3.3 5.4) rotate(180)" fill="#16161a"/>
+  </g>
+  <!-- left face -->
+  <g transform="matrix(13.2,7.6,0,15.2,124,186)">
+    <rect width="10" height="10" fill="#e3ebf5"/>
+    <path d="M2.6 8.6V3.4" fill="none" stroke="#16161a" stroke-width="1.15" stroke-linecap="round"/>
+    <use href="#head" transform="translate(2.6 1.5) rotate(-90)" fill="#16161a"/>
+    <path d="M5.6 1.8V5.6H7.4" fill="none" stroke="#16161a" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#head" transform="translate(9.3 5.6)" fill="#16161a"/>
+    <path d="M8.6 8.4H6.4" fill="none" stroke="#16161a" stroke-width="1.15" stroke-linecap="round"/>
+    <use href="#head" transform="translate(4.5 8.4) rotate(180)" fill="#16161a"/>
+  </g>
+  <!-- right face -->
+  <g transform="matrix(13.2,-7.6,0,15.2,256,262)">
+    <rect width="10" height="10" fill="#c9d9ee"/>
+    <line x1=".3" y1="0" x2=".3" y2="10" stroke="#ffe04a" stroke-width=".55"/>
+    <path d="M2.4 2.2H5.8V7.2" fill="none" stroke="#2f6df6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#head" transform="translate(5.8 9.2) rotate(90)" fill="#2f6df6"/>
+    <path d="M8.2 8.6V3.6" fill="none" stroke="#16161a" stroke-width="1.15" stroke-linecap="round"/>
+    <use href="#head" transform="translate(8.2 1.7) rotate(-90)" fill="#16161a"/>
+  </g>
+  <!-- crisp edges -->
+  <path d="M256 110L388 186L388 338L256 414L124 338L124 186Z M124 186L256 262L388 186 M256 262V414" fill="none" stroke="#16161a" stroke-opacity=".22" stroke-width="2.6" stroke-linejoin="round"/>
+  </g>
+</svg>
