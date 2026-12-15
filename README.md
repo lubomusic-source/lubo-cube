@@ -14,3 +14,9 @@ git add . ; git commit -m "Cap nhat game" ; git push
 ```
 
 3. Đợi 1–2 phút rồi tải lại trang web.
+
+## Đổi logo
+
+Điện thoại giữ logo cũ rất lâu, nên mỗi lần đổi logo phải **đổi tên file** (ví dụ `logo-v4-…` thành `logo-v5-…`),
+rồi sửa tên mới trong `index.html` và trong file `app-v….webmanifest`. Các file logo hiện tại:
+`logo-v4.svg` (bản gốc), `logo-v4-512.png`, `logo-v4-192.png` (Android), `logo-v4-180.png` (iPhone).
