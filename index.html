@@ -91,7 +91,7 @@ button:disabled{opacity:.4;cursor:default}
 </style>
 <main class="stage" id="stage" data-ia="stage">
   <div class="cube" id="cube"></div>
-  <div class="zoom"><button id="zoomIn" data-ia="zoomIn">+</button><button id="zoomOut" data-ia="zoomOut">−</button><button id="viewBtn" data-ia="resetView">⟲</button><button id="safeBtn"></button></div>
+  <div class="zoom"><button id="zoomIn" data-ia="zoomIn">+</button><button id="zoomOut" data-ia="zoomOut">−</button><button id="viewBtn" data-ia="resetView">⟲</button><button id="flatBtn" data-ia="flat"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="safeBtn"></button></div>
   <div class="toast" id="toast"></div>
   <div class="coach" id="coach" role="status" aria-live="polite"><div id="coachPic"></div><p id="coachTxt"></p><button id="coachBtn" class="main"></button></div>
 </main>
@@ -227,7 +227,7 @@ const DIRS=[[-1,0],[0,1],[1,0],[0,-1]];
 const FACES=['rotate(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
 const VIEWS=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
 const I18N={
-vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối lập phương. Kéo để xoay, chụm hai ngón để phóng to, chạm mũi tên để gỡ.',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',resetView:'Đặt lại góc nhìn',
+vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối lập phương. Kéo để xoay, chụm hai ngón để phóng to, chạm mũi tên để gỡ.',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',resetView:'Đặt lại góc nhìn',flat:'Đặt mặt khối thẳng',
  hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',safeTap:'Chạm 2 lần mới đi (chống bấm nhầm)',safeA:'Bật/tắt chống bấm nhầm',tSafeOn:'Chống bấm nhầm: BẬT. Chạm 2 lần mũi tên mới đi.',tSafeOff:'Chống bấm nhầm: TẮT. Chạm 1 lần là mũi tên đi.',tSel:'Mũi tên đã chọn (xanh). Chạm lần nữa để nó đi, hoặc chọn mũi tên khác.',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
  likeIt:'Thích game? Mời tác giả ly cà phê',legend:'Mở hết mọi màn, màn sau luôn khó hơn màn trước. Viền đỏ: Khó (từ màn 20), nền đen: Siêu khó (từ màn 60). Màn đã qua có ★.',levelPh:'Số màn hoặc mã thách đấu',play:'Chơi',
  tiers:['Thường','Khó','Siêu khó'],level:n=>'Màn '+n,won:n=>'Xong màn '+n+'!',next:n=>'Màn '+n,replay:'Chơi lại màn này',
@@ -242,7 +242,7 @@ vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối 
  cYellow:'<b>Mới: viền vàng!</b> Mũi tên chạy tới viền vàng <b>không thoát ra</b> mà đi tiếp sang mặt bên cạnh. Trước khi chạm, nhớ xem cả đường đi ở mặt bên kia có bị chặn không.',
  chRandom:'Thử thách ngẫu nhiên',chLocked:'Qua màn 120 để mở khoá. Có mã thách đấu từ bạn bè? Gõ mã vào ô bên dưới.',chOpen:'Mỗi lần bấm ra một khối khó nhất, không cái nào giống cái nào. Gửi mã cho bạn bè để thách đấu!',chBadge:'Thách đấu',chWon:'Giải xong thử thách!',chStats:(t,m)=>'Thời gian '+t+' · '+m+' lần chạm sai',chShare:'Thách bạn bè',chCopied:'Đã chép, dán gửi bạn bè nhé!',chNew:'Thử thách mới',chLose:'Hết mạng ở thử thách này. Thử lại cùng mã hoặc lấy khối mới.',chLoseNew:' Mới chơi? Luyện vài màn đầu cho quen tay rồi quay lại nhé.',chWarnT:'Vòng thách đấu rất khó!',chWarn:'Khối này thuộc loại khó nhất game: rất nhiều mũi tên và có viền vàng. Nếu bạn mới chơi, hãy luyện từ màn đầu cho quen tay rồi quay lại nhé.',chGo:'Chơi thử thách luôn',chPractice:n=>'Luyện từ Màn '+n,lvShare:'Thách bạn bè màn này',lvMsg:(n,s,t,u)=>'Mình vừa qua Màn '+n+' LuBo Cube với '+s+'/3 sao trong '+t+'. Bạn qua được không? '+u,shotLv:n=>'Màn '+n,shotSolved:'ĐÃ GIẢI XONG',shotTime:'Thời gian',shotStars:'Đánh giá',shotHold:'Đã chép lời thách. Nếu ảnh chưa tải về, nhấn giữ ảnh để lưu.',shotWrong:'Chạm sai',shotCta:'Bạn làm được không?',shotScan:'Quét mã để chơi đúng khối này',shotWait:'Đang tạo ảnh, bấm lại sau giây lát',shotSaved:'Đã lưu ảnh và chép lời thách. Gửi bạn bè nhé!',chMsg:(c,t,m,u)=>'Mình vừa giải khối thử thách LuBo Cube mã '+c+' trong '+t+' ('+m+' lần sai). Bạn làm nhanh hơn được không? '+u,unlocked:' · Đã mở khoá chế độ Thử thách!',badCode:'Mã không hợp lệ',
  thisFace:'mặt này',nextFace:'mặt bên cạnh',credit:'Làm bởi <b>LuBo</b><br>Xem thêm app của mình: '},
-en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to rotate, pinch to zoom, tap an arrow to slide it out.',zoomIn:'Zoom in',zoomOut:'Zoom out',resetView:'Reset view',
+en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to rotate, pinch to zoom, tap an arrow to slide it out.',zoomIn:'Zoom in',zoomOut:'Zoom out',resetView:'Reset view',flat:'Straighten the cube face',
  hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',safeTap:'Tap twice to move (prevents mis-taps)',safeA:'Turn mis-tap protection on or off',tSafeOn:'Mis-tap protection ON. Tap an arrow twice to move it.',tSafeOff:'Mis-tap protection OFF. One tap moves an arrow.',tSel:'Arrow selected (blue). Tap it again to move it, or pick another arrow.',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
  likeIt:'Enjoying the game? Buy me a coffee',legend:'All levels are unlocked and each one is harder than the last. Red border: Hard (from level 20), black: Super Hard (from level 60). Cleared levels have a ★.',levelPh:'Level number or challenge code',play:'Play',
  tiers:['Normal','Hard','Super Hard'],level:n=>'Level '+n,won:n=>'Level '+n+' cleared!',next:n=>'Level '+n,replay:'Replay this level',
@@ -486,6 +486,13 @@ function resize(){const r=stage.getBoundingClientRect();
 function setZoom(z){zoom=Math.max(.6,Math.min(z,3,1100/Math.max(1,S/zoom)));live=1;resize()}
 $('zoomIn').onclick=()=>setZoom(zoom*1.3);$('zoomOut').onclick=()=>setZoom(zoom/1.3);
 $('viewBtn').onclick=()=>{rot=VIEW0();cube.classList.add('auto');applyShade();setTimeout(()=>cube.classList.remove('auto'),650)};
+/* Nút "mặt thẳng": xoay khối về hướng vuông góc gần nhất (1 trong 24 hướng), mặt gần nhất nhìn thẳng vào người chơi, chữ/mũi tên không nghiêng. Sau đó kéo xoay tiếp bình thường. */
+function snapRot(){const m=rot,c=[[m.m11,m.m12,m.m13],[m.m21,m.m22,m.m23],[m.m31,m.m32,m.m33]],P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];let best=null,bs=-9;
+  for(const p of P)for(let s=0;s<8;s++){const t=[0,1,2].map(i=>{const v=[0,0,0];v[p[i]]=(s>>i&1)?-1:1;return v});
+    const det=t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0]);if(det<0)continue;
+    let sc=0;for(let i=0;i<3;i++)for(let k=0;k<3;k++)sc+=c[i][k]*t[i][k];if(sc>bs){bs=sc;best=t}}
+  return new DOMMatrix([...best[0],0,...best[1],0,...best[2],0,0,0,0,1])}
+$('flatBtn').onclick=()=>{rot=snapRot();cube.classList.add('auto');applyShade();setTimeout(()=>cube.classList.remove('auto'),650)};
 function openPick(){const un=[...done].some(n=>n>=120);$('chBtn').disabled=!un;$('chNote').textContent=un?L('chOpen'):L('chLocked');
   const top=Math.max(120,Math.ceil((Math.max(level,...done,1)+30)/10)*10);
   $('lvGrid').innerHTML=Array.from({length:top},(_,i)=>i+1).map(n=>`<button data-l="${n}" class="t${tierOf(n)} ${done.has(n)?'done':''} ${n===level?'cur':''}">${n}</button>`).join('');
