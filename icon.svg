@@ -28,17 +28,18 @@
     <g transform="matrix(13.2,7.6,0,15.2,124,186)" fill="none" stroke="#16161a" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">
       <rect width="10" height="10" fill="#e3ebf5" stroke="none"/>
       <path d="M1.5 8.6V3"/><use href="#h" transform="translate(1.5 1.4) rotate(-90)" fill="#16161a" stroke="none"/>
-      <path d="M3.9 1.5V5.4H6"/><use href="#h" transform="translate(7.6 5.4)" fill="#16161a" stroke="none"/>
-      <path d="M8.6 1.4V3.3"/><use href="#h" transform="translate(8.6 4.9) rotate(90)" fill="#16161a" stroke="none"/>
-      <path d="M8.6 8.6H5.6"/><use href="#h" transform="translate(4 8.6) rotate(180)" fill="#16161a" stroke="none"/>
+      <path d="M3.8 1.5V5"/><use href="#h" transform="translate(3.8 6.6) rotate(90)" fill="#16161a" stroke="none"/>
+      <path d="M6.2 6.6V3"/><use href="#h" transform="translate(6.2 1.4) rotate(-90)" fill="#16161a" stroke="none"/>
+      <path d="M8.6 1.5V5"/><use href="#h" transform="translate(8.6 6.6) rotate(90)" fill="#16161a" stroke="none"/>
+      <path d="M8.6 8.6H5.3"/><use href="#h" transform="translate(3.7 8.6) rotate(180)" fill="#16161a" stroke="none"/>
     </g>
     <!-- right face -->
     <g transform="matrix(13.2,-7.6,0,15.2,256,262)" fill="none" stroke="#16161a" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">
       <rect width="10" height="10" fill="#c9d9ee" stroke="none"/>
-      <line x1=".3" y1="0" x2=".3" y2="10" stroke="#ffe04a" stroke-width=".55" stroke-linecap="butt"/>
-      <path d="M2 1.6H5.2V5.6" stroke="#2f6df6" stroke-width="1"/><use href="#h" transform="translate(5.2 7.3) rotate(90)" fill="#2f6df6" stroke="none"/>
-      <path d="M8.6 8.6V4"/><use href="#h" transform="translate(8.6 2.4) rotate(-90)" fill="#16161a" stroke="none"/>
-      <path d="M2 4.2V8.6H4.6"/><use href="#h" transform="translate(6.2 8.6)" fill="#16161a" stroke="none"/>
+      <path d="M1.6 1.6H4.4V4.4" stroke="#2f6df6" stroke-width="1"/><use href="#h" transform="translate(4.4 6) rotate(90)" fill="#2f6df6" stroke="none"/>
+      <path d="M6.6 1.6V4.4"/><use href="#h" transform="translate(6.6 6) rotate(90)" fill="#16161a" stroke="none"/>
+      <path d="M8.6 8.6V3"/><use href="#h" transform="translate(8.6 1.4) rotate(-90)" fill="#16161a" stroke="none"/>
+      <path d="M1.6 4V8.6H4.8"/><use href="#h" transform="translate(6.4 8.6)" fill="#16161a" stroke="none"/>
     </g>
     <!-- crisp edges -->
     <path d="M256 110L388 186L388 338L256 414L124 338L124 186Z M124 186L256 262L388 186 M256 262V414" fill="none" stroke="#16161a" stroke-opacity=".22" stroke-width="2.2" stroke-linejoin="round"/>
