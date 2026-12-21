@@ -26,7 +26,7 @@
    PICTURE: khối 3D chiếm gần hết màn hình, xoay và chụm ngón để phóng to
    COLOUR and TYPE: nền trời nhạt, mực đen, viền vàng chanh, đỏ son cho mạng; Baloo 2 + Nunito
    LAYOUT: thanh màn chơi ở trên, khối ở giữa, ba công cụ to ở dưới */
-:root{color-scheme:light dark;--bg:light-dark(#d4e6fb,#101a27);--bg2:light-dark(#bcd7f7,#0b131d);--face:light-dark(#ffffff,#e9eef5);--ink:#16161a;--ghost:#8fb2dc;--mute:light-dark(#4d6480,#9fb4cc);--card:light-dark(#ffffff,#1b2838);--txt:light-dark(#16202c,#eef4fb);--red:#e5384f;--yel:#ffe04a;--blue:#2f6df6;--ok:#14a36f}
+:root{color-scheme:light dark;--bg:light-dark(#d4e6fb,#101a27);--bg2:light-dark(#bcd7f7,#0b131d);--face:light-dark(rgba(255,255,255,.74),rgba(233,238,245,.78));--ink:#16161a;--ghost:#8fb2dc;--mute:light-dark(#4d6480,#9fb4cc);--card:light-dark(#ffffff,#1b2838);--txt:light-dark(#16202c,#eef4fb);--red:#e5384f;--yel:#ffe04a;--blue:#2f6df6;--ok:#14a36f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -62,8 +62,11 @@ button:disabled{opacity:.4;cursor:default}
 .stage{position:relative;perspective:1400px;touch-action:none;cursor:grab;display:grid;place-items:center;overflow:hidden}
 .cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d}
 .cube.auto{transition:transform .6s cubic-bezier(.3,.7,.3,1)}
-.face{position:absolute;inset:0;background:var(--face);outline:1px solid rgba(120,150,190,.35);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.face>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* Khối trong mờ: mặt trước hơi trong, các mặt phía sau vẫn vẽ nhưng mờ, để thấy lờ mờ mũi tên ở mặt khác. Mặt sau không bấm được. */
+.face{position:absolute;inset:0;background:var(--face);outline:1px solid rgba(120,150,190,.35);backface-visibility:visible;-webkit-backface-visibility:visible}
+.face>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.face.back{opacity:.4;pointer-events:none}
+.face.back>svg{opacity:.75}
 .face .shade{position:absolute;inset:0;background:#3d6ea8;pointer-events:none}
 .ye{stroke:var(--yel);stroke-width:.3;stroke-linecap:round}
 .ar{color:var(--ink)}
@@ -409,7 +412,9 @@ function build(){
   for(const w of wrongBy.keys())groups(w).forEach(g=>g.classList.add('wrong'));if(sel>=0)groups(sel).forEach(g=>g.classList.add('sel'));if(coachStep==='yellow')cube.querySelectorAll('.ye').forEach(l=>l.classList.add('glow'))}
 /* Khi kéo chỉ đổi transform của khối (GPU lo), không vẽ lại mặt khối nào: iPhone mới mượt ở màn lớn. */
 let rafR=0;
-function applyRot(){if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;cube.style.transform=(live!==1?`scale(${live}) `:'')+rot.toString()})}
+function applyRot(){if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;cube.style.transform=(live!==1?`scale(${live}) `:'')+rot.toString();
+  /* khi kéo, mặt nào quay ra sau thì làm mờ ngay (chỉ đổi lớp khi thật sự đổi, không vẽ lại mũi tên) */
+  cube.querySelectorAll('.face').forEach((el,f)=>{const n=AX[f].n,b=rot.transformPoint(new DOMPoint(n[0],n[1],n[2],0)).z<0;if(el.classList.contains('back')!==b)el.classList.toggle('back',b)})})}
 function applyShade(){
   cube.style.transform=(live!==1?`scale(${live}) `:'')+rot.toString();
   const L=[.35,-.6,.72];
@@ -539,7 +544,11 @@ function ctx(){try{if(ac&&ac.state==='closed')ac=null;if(!ac)ac=new(window.Audio
 function rewake(){if(!ac)return;if(ac.state!=='running'){const old=ac,p=old.resume();
   if(p&&p.then)p.then(()=>{if(old.state!=='running'&&ac===old){try{old.close()}catch(e){}ac=null;ctx()}}).catch(()=>{if(ac===old){ac=null;ctx()}})}
   if(silent&&silent.paused){const q=silent.play();if(q&&q.catch)q.catch(()=>{})}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)rewake()});
+/* Rời game (chuyển app, khoá máy) thì tạm dừng âm thanh. Quay lại thì iPhone hay để bộ âm thanh cũ "chạy mà câm",
+   nên lần chạm đầu tiên sau khi quay lại sẽ bỏ bộ cũ, tạo bộ mới ngay trong cú chạm (iPhone chỉ cho phát tiếng như vậy). */
+let freshAudio=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{ac&&ac.suspend()}catch(e){}clearTimeout(bgmT);bgmT=null}else freshAudio=true});
+window.addEventListener('pageshow',e=>{if(e.persisted)freshAudio=true});
 function tone(f0,f1,dur,type,vol,when){const c=ctx();if(!c)return;const t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();
   o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -583,7 +592,11 @@ function silentWav(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlock(){
   try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
-  rewake();const c=ctx();if(!c)return;
+  if(freshAudio){freshAudio=false;if(ac){try{ac.close()}catch(e){}ac=null}
+    try{if(navigator.audioSession){navigator.audioSession.type='auto';navigator.audioSession.type='playback'}}catch(e){}
+    if(silent){try{silent.pause()}catch(e){}silent=null}}
+  else rewake();
+  const c=ctx();if(!c)return;
   try{const bf=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=bf;src.connect(c.destination);src.start(0)}catch(e){}
   if(!navigator.audioSession&&!silent&&(opt.se||opt.bgm)){try{silent=new Audio(silentWav());silent.loop=true;silent.setAttribute('playsinline','');silent.volume=.01;const p=silent.play();if(p&&p.catch)p.catch(()=>{silent=null})}catch(e){silent=null}}
   if(opt.bgm&&!bgmT)bgm(true)}
