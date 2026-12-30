@@ -242,7 +242,7 @@ vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối 
  hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',safeTap:'Chạm 2 lần mới đi (chống bấm nhầm)',safeA:'Bật/tắt chống bấm nhầm',tSafeOn:'Chống bấm nhầm: BẬT. Chạm 2 lần mũi tên mới đi.',tSafeOff:'Chống bấm nhầm: TẮT. Chạm 1 lần là mũi tên đi.',tSel:'Mũi tên đã chọn (xanh). Chạm lần nữa để nó đi, hoặc chọn mũi tên khác.',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
  likeIt:'Thích game? Mời tác giả ly cà phê',legend:'Mở hết mọi màn, màn sau luôn khó hơn màn trước. Viền đỏ: Khó (từ màn 20), nền đen: Siêu khó (từ màn 60). Màn đã qua có ★.',levelPh:'Số màn hoặc mã thách đấu',play:'Chơi',
  tiers:['Thường','Khó','Siêu khó'],level:n=>'Màn '+n,won:n=>'Xong màn '+n+'!',next:n=>'Màn '+n,replay:'Chơi lại màn này',
- noLives:'Hết mạng',noLivesTxt:n=>'Bố cục màn '+n+' giữ nguyên. Thử thứ tự khác nhé.',retry:'Chơi lại',revive:'Hồi 1 mạng, chơi tiếp',
+ noLives:'Hết mạng',lostN:n=>'Đã mất '+n+' mạng. ',tResume:'Đã mở lại ván đang chơi dở',noLivesTxt:n=>'Bố cục màn '+n+' giữ nguyên. Thử thứ tự khác nhé.',retry:'Chơi lại',revive:'Hồi 1 mạng, chơi tiếp',
  tSuper:'Từ đây là Siêu khó! Chụm hai ngón để phóng to.',tHard:'Từ đây là màn Khó!',tErase:'Chạm vào mũi tên bất kỳ để tẩy nó',tWand:n=>'Đũa phép gỡ '+n+' mũi tên',
  cTap:'<b>Cách chơi:</b> mỗi mũi tên chỉ trượt theo hướng đầu của nó. Chạm vào mũi tên đang <b>sáng xanh</b>: phía trước nó trống nên nó sẽ trượt ra ngoài.',
  cBlocked:'Mũi tên đó đang bị <b>chặn</b> nên bật lại. Thử mũi tên đang <b>sáng xanh</b> nhé (màn hướng dẫn không trừ mạng).',
@@ -257,7 +257,7 @@ en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to ro
  hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',safeTap:'Tap twice to move (prevents mis-taps)',safeA:'Turn mis-tap protection on or off',tSafeOn:'Mis-tap protection ON. Tap an arrow twice to move it.',tSafeOff:'Mis-tap protection OFF. One tap moves an arrow.',tSel:'Arrow selected (blue). Tap it again to move it, or pick another arrow.',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
  likeIt:'Enjoying the game? Buy me a coffee',legend:'All levels are unlocked and each one is harder than the last. Red border: Hard (from level 20), black: Super Hard (from level 60). Cleared levels have a ★.',levelPh:'Level number or challenge code',play:'Play',
  tiers:['Normal','Hard','Super Hard'],level:n=>'Level '+n,won:n=>'Level '+n+' cleared!',next:n=>'Level '+n,replay:'Replay this level',
- noLives:'Out of lives',noLivesTxt:n=>'Level '+n+' keeps the same layout. Try a different order!',retry:'Try again',revive:'Get 1 life and continue',
+ noLives:'Out of lives',lostN:n=>'Lives lost: '+n+'. ',tResume:'Picked up where you left off',noLivesTxt:n=>'Level '+n+' keeps the same layout. Try a different order!',retry:'Try again',revive:'Get 1 life and continue',
  tSuper:'Super Hard from here on! Pinch to zoom in.',tHard:'Hard levels from here on!',tErase:'Tap any arrow to erase it',tWand:n=>'Magic wand cleared '+n+' arrows',
  cTap:'<b>How to play:</b> each arrow only slides the way its head points. Tap the <b>glowing blue</b> arrow: its path is clear, so it slides right out.',
  cBlocked:'That arrow is <b>blocked</b>, so it bounced back. Try the <b>glowing blue</b> one (no lives lost in the tutorial).',
@@ -424,12 +424,12 @@ function faceVisible(f){const n=AX[f].n;return rot.transformPoint(new DOMPoint(n
 function hud(){
   $('lvl').classList.toggle('sm',mode==='ch');if(mode==='ch'){$('lvl').textContent='#'+chCode;$('tier').textContent=L('chBadge');$('tier').className='badge t2'}
   else{const P=params(level);$('lvl').textContent=L('level')(level);$('tier').textContent=TIERS[P.t];$('tier').className='badge t'+P.t}
-  $('left').textContent='↑ '+arrows.filter(a=>a.alive).length+' · '+fmtT(elapsed());
+  $('left').textContent='↑ '+arrows.filter(a=>a.alive).length+' · '+fmtT(elapsed())+(mistakes>=3?' · 💔 '+mistakes:'');
   $('hearts').innerHTML=[0,1,2].map(i=>HEART.replace('<svg',`<svg class="${i<hearts?'':'lost'}"`)).join('');
   for(const k of ['hint','erase','wand']){$(k+'N').textContent=boost[k];$(k+'Btn').disabled=boost[k]<=0&&!(k==='erase'&&armed)}
-  $('eraseBtn').classList.toggle('armed',armed)}
+  $('eraseBtn').classList.toggle('armed',armed);saveGame()}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2200)}
-function start(){mistakes=0;tStart=performance.now();tEnd=0;$('oShare').hidden=true;if(mode!=='ch')clearHash();pts.clear();down=null;pinch=null;live=1;coachOff();hearts=3;boost={hint:1,erase:1,wand:1};armed=false;lastBad=-1;wrongBy=new Map();sel=-1;busy=false;generate();resize();snapCube();$('over').classList.remove('on');save();
+function start(){mistakes=0;tStart=performance.now();if(pausedAt)pausedAt=tStart;tEnd=0;$('oShare').hidden=true;if(mode!=='ch')clearHash();pts.clear();down=null;pinch=null;live=1;coachOff();hearts=3;boost={hint:1,erase:1,wand:1};armed=false;lastBad=-1;wrongBy=new Map();sel=-1;busy=false;generate();resize();snapCube();$('over').classList.remove('on');save();
   const P=params(level);if(mode==='ch'){coachIntro();return}if(!coachIntro()&&(level===20||level===60))toast(P.t===2?L('tSuper'):L('tHard'));}
 const groups=id=>cube.querySelectorAll(`[data-id="${id}"]`);
 function flash(id,cls,ms){groups(id).forEach(g=>{g.classList.remove(cls);void g.getBBox();g.classList.add(cls)});setTimeout(()=>groups(id).forEach(g=>g.classList.remove(cls)),ms)}
@@ -469,6 +469,8 @@ function afterMove(){hud();if(arrows.every(x=>!x.alive)){busy=true;tEnd=performa
 let wrongBy=new Map(),sel=-1;
 function setSel(id){if(sel>=0)groups(sel).forEach(g=>g.classList.remove('sel'));sel=id;if(id>=0)groups(id).forEach(g=>g.classList.add('sel'))}
 function clearWrong(id){if(wrongBy.delete(id))groups(id).forEach(g=>g.classList.remove('wrong'))}
+function showLose(){const nb=mode==='ch'&&isNew();show(L('noLives'),L('lostN')(mistakes)+(mode==='ch'?L('chLose')+(nb?L('chLoseNew'):''):L('noLivesTxt')(level)),L('retry'),start,L('revive'),()=>{hearts=1;busy=false;lastBad=-1;$('over').classList.remove('on');hud()});
+      if(nb){const b=$('oBtn3');b.hidden=false;b.textContent=L('chPractice')(nextLv());b.onclick=()=>go(nextLv())}}
 function tap(id,f){
   const a=arrows[id];if(!a||!a.alive||busy||!faceVisible(f))return;
   if(a.anim)return;
@@ -480,8 +482,7 @@ function tap(id,f){
     if(coachStep==='tap'){coachSay(L('cBlocked'));return}
     if(wrongBy.has(id))return;wrongBy.set(id,b);groups(id).forEach(g=>g.classList.add('wrong'));
     lastBad=id;hearts--;mistakes++;hud();
-    if(hearts<=0){busy=true;setTimeout(()=>{const nb=mode==='ch'&&isNew();show(L('noLives'),mode==='ch'?L('chLose')+(nb?L('chLoseNew'):''):L('noLivesTxt')(level),L('retry'),start,L('revive'),()=>{hearts=1;busy=false;lastBad=-1;$('over').classList.remove('on');hud()});
-      if(nb){const b=$('oBtn3');b.hidden=false;b.textContent=L('chPractice')(nextLv());b.onclick=()=>go(nextLv())}},450)}
+    if(hearts<=0){busy=true;setTimeout(showLose,450)}
     return}
   lastBad=-1;removeArrow(a);buzz('ok');sfx('ok');afterMove();coachEvent('removed',id)}
 function show(t,p,b,fn,b2,fn2,b3){$('oBtn3').hidden=!b3;$('oShot').hidden=true;$('oBtn4').hidden=true;$('oShare').hidden=true;shot=null;$('oBtn3').textContent=L('likeIt');$('oBtn3').onclick=openDon;$('oTitle').textContent=t;$('oText').textContent=p;$('oBtn').textContent=b;$('oBtn').onclick=fn;$('oBtn2').textContent=b2;$('oBtn2').onclick=fn2;$('over').classList.add('on')}
@@ -681,13 +682,13 @@ applyLang();
 window.__kmt.vietqr=vietqr;window.__kmt.don=openDon;
 /* ===== THỬ THÁCH: khối khó nhất, sinh ngẫu nhiên theo mã 6 ký tự (khoảng 1 tỉ khối khác nhau).
    Cùng mã thì cùng khối, nên gửi mã/link cho bạn bè là họ chơi đúng khối đó. */
-var mode='lv',chCode='',mistakes=0,tStart=0,tEnd=0;
+var mode='lv',chCode='',mistakes=0,tStart=0,tEnd=0,pausedAt=document.hidden?performance.now():0;
 /* Link thách đấu: nếu game chạy trên web riêng thì dùng chính địa chỉ trang đó, còn trong Claude thì dùng link artifact. */
 const CLAUDE_URL='https://claude.ai/artifact/5QMER9h8NwFBW2pZmPryU2';
 const SHARE_URL=(()=>{try{const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|anthropic|usercontent/i.test(h))return CLAUDE_URL;return location.origin+location.pathname}catch(e){return CLAUDE_URL}})();
 function hashCode(c){let h=2166136261;for(const ch of c){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';let r;try{r=crypto.getRandomValues(new Uint32Array(6))}catch(e){r=Array.from({length:6},()=>Math.random()*1e9|0)}for(const x of r)c+=A[x%A.length];return c}
-const elapsed=()=>((tEnd||performance.now())-tStart)/1000;
+const elapsed=()=>((tEnd||pausedAt||performance.now())-tStart)/1000;
 const fmtT=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function clearHash(){try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function startCh(code){mode='ch';chCode=code;try{location.hash='c-'+code}catch(e){}start();chWarn()}
@@ -763,6 +764,27 @@ async function sendShot(){const s=shot;if(!s)return;if(!s.file){toast(L('shotWai
   if(isPhone()&&navigator.canShare&&navigator.canShare({files:[s.file]})){try{await navigator.share({files:[s.file],text:s.o.msg});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=s.url;a.download=s.file.name;document.body.appendChild(a);a.click();a.remove();
   const ta=$('oShare');ta.value=s.o.msg;ta.hidden=false;try{await navigator.clipboard.writeText(s.o.msg)}catch(e){ta.focus();ta.select()}toast(L(isPhone()?'shotHold':'shotSaved'))}
+/* ===== LƯU VÁN ĐANG CHƠI: ghi lại sau mỗi thay đổi và khi rời game, mở lại thì chơi tiếp đúng chỗ cũ.
+   Khối sinh lại từ số màn/mã, nên chỉ cần lưu mũi tên đã gỡ. sum để bỏ qua bản lưu nếu bố cục màn đã đổi. */
+const gameSum=()=>arrows.reduce((h,a)=>(Math.imul(h,31)+a.head*7+a.cells.length)|0,arrows.length);
+function saveGame(){if(!arrows)return;try{
+  if(tEnd||arrows.every(a=>!a.alive)){localStorage.removeItem('kmt2-game');return}
+  localStorage.setItem('kmt2-game',JSON.stringify({mode,level,code:chCode,sum:gameSum(),gone:arrows.filter(a=>!a.alive).map(a=>a.id),hearts,mistakes,boost,wrong:[...wrongBy],t:elapsed(),rot:[...rot.toFloat64Array()]}))}catch(e){}}
+function loadGame(){try{return JSON.parse(localStorage.getItem('kmt2-game'))}catch(e){return null}}
+function resumeGame(g){
+  const h=location.hash||'',c=/^#c-([A-Z0-9]{4,8})$/i.exec(h),m=/^#m-(\d{1,4})$/.exec(h);
+  if(!g||!Array.isArray(g.gone)||!(g.gone.length||g.mistakes||g.t>=5))return false;
+  if(c&&!(g.mode==='ch'&&g.code===c[1].toUpperCase())||m&&!(g.mode==='lv'&&g.level===+m[1]))return false;
+  if(g.mode==='ch'){mode='ch';chCode=g.code;try{history.replaceState(null,'','#c-'+chCode)}catch(e){}}else{mode='lv';level=g.level}
+  start();if(gameSum()!==g.sum)return true;
+  for(const id of g.gone){const a=arrows[id];a.alive=false;for(const j of a.cells)occ[j]=-1}
+  hearts=g.hearts;mistakes=g.mistakes;boost=g.boost;wrongBy=new Map(g.wrong);tStart=(pausedAt||performance.now())-g.t*1000;
+  if(!coachStep&&g.rot)rot=new DOMMatrix(g.rot);
+  resize();hud();if(hearts<=0){busy=true;showLose()}else toast(L('tResume'));return true}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!pausedAt)pausedAt=performance.now();saveGame()}
+  else if(pausedAt){if(!tEnd)tStart+=performance.now()-pausedAt;pausedAt=0;hud()}});
+window.addEventListener('pagehide',saveGame);
 function chWarn(){if(!isNew())return;show(L('chWarnT'),L('chWarn'),L('chGo'),()=>{$('over').classList.remove('on');tStart=performance.now()},L('chPractice')(nextLv()),()=>go(nextLv()))}
 async function shareCh(tt){const msg=L('chMsg')(chCode,tt,mistakes,SHARE_URL+'#c-'+chCode);const ta=$('oShare');ta.value=msg;ta.hidden=false;
   try{await navigator.clipboard.writeText(msg);$('oBtn').textContent=L('chCopied')}catch(e){ta.focus();ta.select()}}
@@ -773,7 +795,7 @@ function fromHash(){const h=location.hash||'';let m=/^#c-([A-Z0-9]{4,8})$/i.exec
 window.addEventListener('hashchange',()=>{const h=location.hash||'',m=/^#c-([A-Z0-9]{4,8})$/i.exec(h);if(m&&m[1].toUpperCase()!==chCode)startCh(m[1].toUpperCase());else if(/^#m-\d{1,4}$/.test(h))go(h.slice(3))});
 window.__kmt.ch=c=>startCh(c);
 const ro=new ResizeObserver(()=>{clearTimeout(resize.k);resize.k=setTimeout(resize,80)});ro.observe(stage);
-if(!fromHash())start();
+if(!resumeGame(loadGame())&&!fromHash())start();
 }
 </script>
 <script data-goatcounter="https://lubocube.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
