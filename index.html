@@ -43,6 +43,7 @@ button:disabled{opacity:.4;cursor:default}
 .top{background:var(--red);color:#fff;border-radius:18px;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 #b5243a}
 .top h1{font:800 24px/1 "Baloo 2",system-ui;margin:0;white-space:nowrap}.top h1.sm{font-size:18px;letter-spacing:.02em}
 .badge{font:800 12px/1 Nunito,system-ui;padding:5px 8px;border-radius:8px;background:#fff;color:var(--red);white-space:nowrap}
+@media(max-width:480px){.top h1.sm{font-size:17px}.top h1.sm+.badge{display:none}}
 .badge.t1{background:#8c0d1f;color:var(--yel)}.badge.t2{background:#16161a;color:var(--yel)}
 .hearts{display:flex;gap:2px;margin-left:auto}
 .hearts svg{width:24px;height:24px}.hearts .lost{opacity:.3}
@@ -321,7 +322,7 @@ function pickYellow(n){
 function generate(){
   if(!generate.probe)variant=+(VAR[level-1]||0);
   let P;
-  if(mode==='ch'){const h=hashCode(chCode);rand=seed(h^0x5bd1e995);P={t:2,n:22+rnd(3),fill:.99,maxL:13+rnd(4),yel:4+rnd(3),minRay:3,straight:.33+rand()*.12};rand=seed(h)}
+  if(mode==='ch'){const wide=chCode.length===9,h=hashCode(chCode);rand=wide?chSeed(chCode):seed(h^0x5bd1e995);P={t:2,n:22+rnd(3),fill:.99,maxL:13+rnd(4),yel:4+rnd(3),minRay:3,straight:.33+rand()*.12};if(!wide)rand=seed(h)}
   else{rand=seed(level*7919+13+variant*104729);P=params(level)}N=P.n;T=6*N*N;topo();pickYellow(P.yel);
   occ=new Int32Array(T).fill(-1);const rayList=Array.from({length:T},()=>[]);arrows=[];const waits=[];
   const reach=src=>{const seen=new Set(),st=[...src];while(st.length){const x=st.pop();if(seen.has(x))continue;seen.add(x);for(const y of waits[x])st.push(y)}return seen};
@@ -514,7 +515,7 @@ function openPick(){const un=[...done].some(n=>n>=120);$('chBtn').disabled=!un;$
 function go(n){mode='lv';try{document.activeElement&&document.activeElement.blur();window.scrollTo(0,0)}catch(e){}pts.clear();down=null;pinch=null;level=Math.max(1,Math.min(9999,Math.floor(+n)||1));$('pick').classList.remove('on');start()}
 $('lvGrid').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)go(b.dataset.l)});
 $('jump').addEventListener('submit',e=>{e.preventDefault();const v=$('jumpIn').value.trim().toUpperCase().replace(/^#?(C-)?/,'');
-  if(!v)return;if(/^\d+$/.test(v))go(v);else if(/^[A-Z0-9]{4,8}$/.test(v)){$('pick').classList.remove('on');startCh(v)}else toast(L('badCode'))});
+  if(!v)return;if(/^\d+$/.test(v))go(v);else if(/^[A-Z0-9]{4,9}$/.test(v)){$('pick').classList.remove('on');startCh(v)}else toast(L('badCode'))});
 $('pickBtn').onclick=openPick;$('pickClose').onclick=()=>$('pick').classList.remove('on');
 const pts=new Map();let down=null,pinch=null;
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.isPrimary){pts.clear();pinch=null}try{stage.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -680,14 +681,20 @@ function setLang(l){LANG=l;opt.lang=l;saveOpt();applyLang()}
 $('langVi').onclick=()=>setLang('vi');$('langEn').onclick=()=>setLang('en');
 applyLang();
 window.__kmt.vietqr=vietqr;window.__kmt.don=openDon;
-/* ===== THỬ THÁCH: khối khó nhất, sinh ngẫu nhiên theo mã 6 ký tự (khoảng 1 tỉ khối khác nhau).
+/* ===== THỬ THÁCH: khối khó nhất, sinh ngẫu nhiên theo mã 9 ký tự (khoảng 26 nghìn tỉ mã).
    Cùng mã thì cùng khối, nên gửi mã/link cho bạn bè là họ chơi đúng khối đó. */
 var mode='lv',chCode='',mistakes=0,tStart=0,tEnd=0,pausedAt=document.hidden?performance.now():0;
 /* Link thách đấu: nếu game chạy trên web riêng thì dùng chính địa chỉ trang đó, còn trong Claude thì dùng link artifact. */
 const CLAUDE_URL='https://claude.ai/artifact/5QMER9h8NwFBW2pZmPryU2';
 const SHARE_URL=(()=>{try{const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|anthropic|usercontent/i.test(h))return CLAUDE_URL;return location.origin+location.pathname}catch(e){return CLAUDE_URL}})();
 function hashCode(c){let h=2166136261;for(const ch of c){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';let r;try{r=crypto.getRandomValues(new Uint32Array(6))}catch(e){r=Array.from({length:6},()=>Math.random()*1e9|0)}for(const x of r)c+=A[x%A.length];return c}
+/* Mã mới dài 9 ký tự: mỗi mã cho một trạng thái khởi đầu riêng (không băm nên hai mã khác nhau không thể ra cùng trạng thái).
+   Mã cũ 4–8 ký tự vẫn ra đúng khối cũ, để link đã gửi không bị đổi. */
+function chSeed(c){const v=parseInt(c,36);let a=v>>>0,b=Math.floor(v/4294967296)|0,k=0x9E3779B9|0,d=1;
+  const f=()=>{const t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=k+(k<<3)|0;k=k<<21|k>>>11;k=k+t|0;return(t>>>0)/4294967296};for(let i=0;i<20;i++)f();return f}
+function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let used=[];try{used=JSON.parse(localStorage.getItem('kmt2-codes'))||[]}catch(e){}
+  let c;do{let r;try{r=crypto.getRandomValues(new Uint32Array(9))}catch(e){r=Array.from({length:9},()=>Math.random()*1e9|0)}c='';for(const x of r)c+=A[x%A.length]}while(!/[A-Z]/.test(c)||used.includes(c));
+  used.push(c);try{localStorage.setItem('kmt2-codes',JSON.stringify(used.slice(-2000)))}catch(e){}return c}
 const elapsed=()=>((tEnd||pausedAt||performance.now())-tStart)/1000;
 const fmtT=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function clearHash(){try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
@@ -772,7 +779,7 @@ function saveGame(){if(!arrows)return;try{
   localStorage.setItem('kmt2-game',JSON.stringify({mode,level,code:chCode,sum:gameSum(),gone:arrows.filter(a=>!a.alive).map(a=>a.id),hearts,mistakes,boost,wrong:[...wrongBy],t:elapsed(),rot:[...rot.toFloat64Array()]}))}catch(e){}}
 function loadGame(){try{return JSON.parse(localStorage.getItem('kmt2-game'))}catch(e){return null}}
 function resumeGame(g){
-  const h=location.hash||'',c=/^#c-([A-Z0-9]{4,8})$/i.exec(h),m=/^#m-(\d{1,4})$/.exec(h);
+  const h=location.hash||'',c=/^#c-([A-Z0-9]{4,9})$/i.exec(h),m=/^#m-(\d{1,4})$/.exec(h);
   if(!g||!Array.isArray(g.gone)||!(g.gone.length||g.mistakes||g.t>=5))return false;
   if(c&&!(g.mode==='ch'&&g.code===c[1].toUpperCase())||m&&!(g.mode==='lv'&&g.level===+m[1]))return false;
   if(g.mode==='ch'){mode='ch';chCode=g.code;try{history.replaceState(null,'','#c-'+chCode)}catch(e){}}else{mode='lv';level=g.level}
@@ -790,9 +797,9 @@ async function shareCh(tt){const msg=L('chMsg')(chCode,tt,mistakes,SHARE_URL+'#c
   try{await navigator.clipboard.writeText(msg);$('oBtn').textContent=L('chCopied')}catch(e){ta.focus();ta.select()}}
 $('chBtn').onclick=()=>{$('pick').classList.remove('on');startCh(newCode())};
 setInterval(()=>{if(!tEnd&&arrows)hud()},1000);
-function fromHash(){const h=location.hash||'';let m=/^#c-([A-Z0-9]{4,8})$/i.exec(h);if(m){startCh(m[1].toUpperCase());return true}
+function fromHash(){const h=location.hash||'';let m=/^#c-([A-Z0-9]{4,9})$/i.exec(h);if(m){startCh(m[1].toUpperCase());return true}
   m=/^#m-(\d{1,4})$/.exec(h);if(m){go(m[1]);return true}return false}
-window.addEventListener('hashchange',()=>{const h=location.hash||'',m=/^#c-([A-Z0-9]{4,8})$/i.exec(h);if(m&&m[1].toUpperCase()!==chCode)startCh(m[1].toUpperCase());else if(/^#m-\d{1,4}$/.test(h))go(h.slice(3))});
+window.addEventListener('hashchange',()=>{const h=location.hash||'',m=/^#c-([A-Z0-9]{4,9})$/i.exec(h);if(m&&m[1].toUpperCase()!==chCode)startCh(m[1].toUpperCase());else if(/^#m-\d{1,4}$/.test(h))go(h.slice(3))});
 window.__kmt.ch=c=>startCh(c);
 const ro=new ResizeObserver(()=>{clearTimeout(resize.k);resize.k=setTimeout(resize,80)});ro.observe(stage);
 if(!resumeGame(loadGame())&&!fromHash())start();
