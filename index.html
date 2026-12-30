@@ -241,7 +241,7 @@ const VIEWS=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
 const I18N={
 vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối lập phương. Kéo để xoay, chụm hai ngón để phóng to, chạm mũi tên để gỡ.',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',resetView:'Đặt lại góc nhìn',flat:'Đặt mặt khối thẳng',
  hint:'Gợi ý',erase:'Tẩy',wand:'Đũa phép',language:'Ngôn ngữ',music:'Nhạc nền',sound:'Âm thanh',vibe:'Rung',safeTap:'Chạm 2 lần mới đi (chống bấm nhầm)',safeA:'Bật/tắt chống bấm nhầm',tSafeOn:'Chống bấm nhầm: BẬT. Chạm 2 lần mũi tên mới đi.',tSafeOff:'Chống bấm nhầm: TẮT. Chạm 1 lần là mũi tên đi.',tSel:'Mũi tên đã chọn (xanh). Chạm lần nữa để nó đi, hoặc chọn mũi tên khác.',howTo:'Xem lại cách chơi',coffee:'Mời ly cà phê',close:'Đóng',
- likeIt:'Thích game? Mời tác giả ly cà phê',legend:'Chơi tới đâu, màn mới hiện ra tới đó, càng về sau càng khó. Muốn chơi thẳng màn cao, gõ số màn vào ô bên dưới. Viền đỏ: Khó (từ màn 20), nền đen: Siêu khó (từ màn 60). Màn đã qua có ★.',levelPh:'Số màn hoặc mã thách đấu',play:'Chơi',
+ likeIt:'Thích game? Mời tác giả ly cà phê',legend:'Mở hết mọi màn, màn sau luôn khó hơn màn trước. Viền đỏ: Khó (từ màn 20), nền đen: Siêu khó (từ màn 60). Màn đã qua có ★.',levelPh:'Số màn hoặc mã thách đấu',play:'Chơi',
  tiers:['Thường','Khó','Siêu khó'],level:n=>'Màn '+n,won:n=>'Xong màn '+n+'!',next:n=>'Màn '+n,replay:'Chơi lại màn này',
  noLives:'Hết mạng',lostN:n=>'Đã mất '+n+' mạng. ',tResume:'Đã mở lại ván đang chơi dở',noLivesTxt:n=>'Bố cục màn '+n+' giữ nguyên. Thử thứ tự khác nhé.',retry:'Chơi lại',revive:'Hồi 1 mạng, chơi tiếp',
  tSuper:'Từ đây là Siêu khó! Chụm hai ngón để phóng to.',tHard:'Từ đây là màn Khó!',tErase:'Chạm vào mũi tên bất kỳ để tẩy nó',tWand:n=>'Đũa phép gỡ '+n+' mũi tên',
@@ -256,7 +256,7 @@ vi:{lives:'Mạng',settings:'Cài đặt',pickLevel:'Chọn màn',stage:'Khối 
  thisFace:'mặt này',nextFace:'mặt bên cạnh',credit:'Làm bởi <b>LuBo</b><br>Xem thêm app của mình: '},
 en:{lives:'Lives',settings:'Settings',pickLevel:'Levels',stage:'Cube. Drag to rotate, pinch to zoom, tap an arrow to slide it out.',zoomIn:'Zoom in',zoomOut:'Zoom out',resetView:'Reset view',flat:'Straighten the cube face',
  hint:'Hint',erase:'Eraser',wand:'Magic wand',language:'Language',music:'Music',sound:'Sound effects',vibe:'Vibration',safeTap:'Tap twice to move (prevents mis-taps)',safeA:'Turn mis-tap protection on or off',tSafeOn:'Mis-tap protection ON. Tap an arrow twice to move it.',tSafeOff:'Mis-tap protection OFF. One tap moves an arrow.',tSel:'Arrow selected (blue). Tap it again to move it, or pick another arrow.',howTo:'How to play',coffee:'Buy me a coffee',close:'Close',
- likeIt:'Enjoying the game? Buy me a coffee',legend:'New levels appear as you play, and they get harder as you go. To jump ahead, type a level number in the box below. Red border: Hard (from level 20), black: Super Hard (from level 60). Cleared levels have a ★.',levelPh:'Level number or challenge code',play:'Play',
+ likeIt:'Enjoying the game? Buy me a coffee',legend:'All levels are unlocked and each one is harder than the last. Red border: Hard (from level 20), black: Super Hard (from level 60). Cleared levels have a ★.',levelPh:'Level number or challenge code',play:'Play',
  tiers:['Normal','Hard','Super Hard'],level:n=>'Level '+n,won:n=>'Level '+n+' cleared!',next:n=>'Level '+n,replay:'Replay this level',
  noLives:'Out of lives',lostN:n=>'Lives lost: '+n+'. ',tResume:'Picked up where you left off',noLivesTxt:n=>'Level '+n+' keeps the same layout. Try a different order!',retry:'Try again',revive:'Get 1 life and continue',
  tSuper:'Super Hard from here on! Pinch to zoom in.',tHard:'Hard levels from here on!',tErase:'Tap any arrow to erase it',tWand:n=>'Magic wand cleared '+n+' arrows',
@@ -509,7 +509,7 @@ function snapRot(){const m=rot,c=[[m.m11,m.m12,m.m13],[m.m21,m.m22,m.m23],[m.m31
   return new DOMMatrix([...best[0],0,...best[1],0,...best[2],0,0,0,0,1])}
 $('flatBtn').onclick=()=>{rot=snapRot();cube.classList.add('auto');applyShade();setTimeout(()=>cube.classList.remove('auto'),650)};
 function openPick(){const un=[...done].some(n=>n>=120);$('chBtn').disabled=!un;$('chNote').textContent=un?L('chOpen'):L('chLocked');
-  const top=Math.max(level,Math.max(0,...done)+1); /* chơi tới đâu hiện tới đó: các màn đã tới và màn kế tiếp */
+  const top=Math.max(120,Math.ceil((Math.max(level,...done,1)+30)/10)*10);
   $('lvGrid').innerHTML=Array.from({length:top},(_,i)=>i+1).map(n=>`<button data-l="${n}" class="t${tierOf(n)} ${done.has(n)?'done':''} ${n===level?'cur':''}">${n}</button>`).join('');
   $('pick').classList.add('on');const c=$('lvGrid').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})}
 function go(n){mode='lv';try{document.activeElement&&document.activeElement.blur();window.scrollTo(0,0)}catch(e){}pts.clear();down=null;pinch=null;level=Math.max(1,Math.min(9999,Math.floor(+n)||1));$('pick').classList.remove('on');start()}
